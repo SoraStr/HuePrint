@@ -1,4 +1,4 @@
-# 空谈无益，亮出颜色：面向聚合式大语言模型服务的低预算一致性审计
+# 影色舞：面向聚合式大语言模型服务的低预算一致性审计
 
 [English](README.md) | **简体中文**
 
@@ -115,3 +115,4 @@ python3 -B paper/build_latex.py --check
   url          = {https://github.com/SoraStr/HuePrint}
 }
 ```
+补充：为什么不用原本 Gemini 起的那个名？因为太难听了（）~~才……才不会告诉你是想玩梗所以起了这个名字呢！~~
