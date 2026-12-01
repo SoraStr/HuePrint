@@ -778,6 +778,116 @@ def compute_two_stage_sequential_cascade(data: dict) -> dict:
     }
 
 
+def compute_rgb_coordinate_permutation_ablation(data_a: list[dict], fmap: dict) -> dict:
+    """10-seed bijective RGB coordinate permutation on Dataset A (post-hoc mechanism check)."""
+    ref_a, qry_a = experiments.within(data_a, 2)
+    ids = sorted(set(ref_a) & set(qry_a))
+    full_g = core.group(data_a)
+    for t in full_g:
+        full_g[t] = {c: rs for c, rs in full_g[t].items() if sum(r["parsed"]["status"] == "valid" for r in rs) >= 4}
+    f_ids = sorted(full_g)
+    counts = collections.Counter(fmap[t]["family"] for t in f_ids if not fmap.get(t, {}).get("is_singleton", True))
+
+    all_hex = sorted({r["parsed"]["canonical_hex"] for r in data_a if r["parsed"]["status"] == "valid"})
+    orig_rgb = [tuple(next(r["parsed"]["rgb"] for r in data_a if r["parsed"].get("canonical_hex") == hx)) for hx in all_hex]
+
+    def fast_energy_matrix(g_a: dict, g_b: dict, order: list[str], cmap: dict[str, tuple[int, int, int]]) -> tuple[np.ndarray, np.ndarray]:
+        pts_a = {
+            t: {
+                c: np.array([cmap[r["parsed"]["canonical_hex"]] for r in rs if r["parsed"]["status"] == "valid"], dtype=np.float64) * (100.0 / 255.0)
+                for c, rs in g_a[t].items()
+            }
+            for t in order
+        }
+        pts_b = {
+            t: {
+                c: np.array([cmap[r["parsed"]["canonical_hex"]] for r in rs if r["parsed"]["status"] == "valid"], dtype=np.float64) * (100.0 / 255.0)
+                for c, rs in g_b[t].items()
+            }
+            for t in order
+        }
+        daa = {t: {c: float(np.mean(np.linalg.norm(p[:, None, :] - p[None, :, :], axis=-1))) for c, p in cs.items() if len(p)} for t, cs in pts_a.items()}
+        dbb = {t: {c: float(np.mean(np.linalg.norm(p[:, None, :] - p[None, :, :], axis=-1))) for c, p in cs.items() if len(p)} for t, cs in pts_b.items()}
+        n = len(order)
+        m_reg = np.zeros((n, n), dtype=np.float64)
+        m_norm = np.zeros((n, n), dtype=np.float64)
+        for i, ti in enumerate(order):
+            for j, tj in enumerate(order):
+                cells = [c for c in sorted(set(daa[ti]) & set(dbb[tj]))]
+                s_reg = 0.0
+                s_norm = 0.0
+                for c in cells:
+                    ua, vb = pts_a[ti][c], pts_b[tj][c]
+                    duv = float(np.mean(np.linalg.norm(ua[:, None, :] - vb[None, :, :], axis=-1)))
+                    e2 = max(0.0, 2.0 * duv - daa[ti][c] - dbb[tj][c])
+                    if duv >= 1e-12:
+                        s_reg += min(1.0, e2 / (2.0 * duv + 30.0))
+                        s_norm += min(1.0, e2 / (2.0 * duv))
+                m_reg[i, j] = s_reg / len(cells)
+                m_norm[i, j] = s_norm / len(cells)
+        return m_reg, m_norm
+
+    def loo_hits(mat: np.ndarray) -> tuple[int, int]:
+        hits, tot = 0, 0
+        for j, t in enumerate(f_ids):
+            if fmap.get(t, {}).get("is_singleton", True) or counts[fmap[t]["family"]] < 2:
+                continue
+            tot += 1
+            best_i = min((i for i in range(len(f_ids)) if i != j), key=lambda i: (mat[i, j], f_ids[i]))
+            if fmap[f_ids[best_i]]["family"] == fmap[t]["family"]:
+                hits += 1
+        return hits, tot
+
+    true_map = dict(zip(all_hex, orig_rgb))
+    tr_reg, tr_norm = fast_energy_matrix(ref_a, qry_a, ids, true_map)
+    tr_f_reg, _ = fast_energy_matrix(full_g, full_g, f_ids, true_map)
+    tr_st_reg = core.stats(tr_reg)
+    tr_st_norm = core.stats(tr_norm)
+    tr_hits, tr_tot = loo_hits(tr_f_reg)
+
+    seeds = list(range(20261201, 20261211))
+    shuf_reg_eers, shuf_norm_eers, shuf_aucs, shuf_hits = [], [], [], []
+    for seed in seeds:
+        rng = np.random.default_rng(seed)
+        perm = list(orig_rgb)
+        rng.shuffle(perm)
+        cmap = dict(zip(all_hex, perm))
+        mr, mn = fast_energy_matrix(ref_a, qry_a, ids, cmap)
+        mf, _ = fast_energy_matrix(full_g, full_g, f_ids, cmap)
+        sr = core.stats(mr)
+        sn = core.stats(mn)
+        h, _ = loo_hits(mf)
+        shuf_reg_eers.append(round(100.0 * sr["eer"], 4))
+        shuf_norm_eers.append(round(100.0 * sn["eer"], 4))
+        shuf_aucs.append(round(sr["auc"], 6))
+        shuf_hits.append(h)
+
+    return {
+        "n_unique_hex_codes": len(all_hex),
+        "seeds": seeds,
+        "true_rgb100": {
+            "energy_reg_eer_pct": round(100.0 * tr_st_reg["eer"], 2),
+            "energy_reg_auc": round(tr_st_reg["auc"], 4),
+            "energy_norm_eer_pct": round(100.0 * tr_st_norm["eer"], 2),
+            "loo_family_hits": f"{tr_hits}/{tr_tot}",
+            "loo_family_pct": round(100.0 * tr_hits / tr_tot, 2),
+            "exact_hex_eer_pct": 10.71,
+        },
+        "shuffled_observed_palette_10seeds": {
+            "energy_reg_eer_pct_mean": round(statistics.mean(shuf_reg_eers), 2),
+            "energy_reg_eer_pct_sd": round(statistics.pstdev(shuf_reg_eers), 2),
+            "energy_reg_eer_pct_min": round(min(shuf_reg_eers), 2),
+            "energy_reg_eer_pct_max": round(max(shuf_reg_eers), 2),
+            "energy_reg_auc_mean": round(statistics.mean(shuf_aucs), 4),
+            "energy_norm_eer_pct_mean": round(statistics.mean(shuf_norm_eers), 2),
+            "loo_family_hits_mean": round(statistics.mean(shuf_hits), 1),
+            "loo_family_pct_mean": round(100.0 * statistics.mean(shuf_hits) / tr_tot, 2),
+            "seeds_worse_than_true_rgb": sum(x > 100.0 * tr_st_reg["eer"] for x in shuf_reg_eers),
+            "exact_hex_eer_pct_invariant": 10.71,
+        },
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUT)
@@ -799,6 +909,7 @@ def main() -> None:
         "protected_baseline_files_verified": n_base,
         "protected_s5_files_verified": n_s5,
         "dataset_a_color_mmd_u": compute_dataset_a_mmd(data["A"], fmap),
+        "dataset_a_rgb_permutation_ablation": compute_rgb_coordinate_permutation_ablation(data["A"], fmap),
         "study_s1_discrete_and_mmd_scores": compute_s1_discrete_and_mmd(data),
         "study_s2_side_decontamination": compute_s2_decontamination(data["S2"]),
         "study_s5c_all_balanced_3v3_splits": compute_s5c_all_3v3_splits(),

@@ -1,7 +1,7 @@
 {
   "source": "../MANUSCRIPT_EN.md",
-  "sha256": "0b44ac7106f4e0921c4e33392d041031258febefc5895aae20d227abc5c2a3f4",
-  "tables": 9,
+  "sha256": "ca11be32a4cf19919831fb82849488e2a6c93bfeffc9f69af336f81ee9994df5",
+  "tables": 8,
   "references": 30,
   "main_reference_numbers": [
     1,
@@ -56,61 +56,61 @@
     {
       "token": "HUEUSERLATEXBLOCK0000END",
       "name": "introduction",
-      "sha256": "2e77996707a36362f7f913fea917105ff91dc7907420a00efe4742d9f7cda084",
+      "sha256": "3a33a5a74675a98f8eff8d479d794f885335000f9f1f230bc11c32a38685da89",
       "tables": 0
     },
     {
       "token": "HUEUSERLATEXBLOCK0001END",
       "name": "related_work_first_two",
-      "sha256": "63125a2d5ceb4b1f8779b2a172fbadcd7a6bfcfbc3864acfa6e0186f712cf0cd",
+      "sha256": "708e49b30290d4c5eb03e197ab44586e0debd339d154c7be6f8878bd7ffdb729",
       "tables": 0
     },
     {
       "token": "HUEUSERLATEXBLOCK0002END",
       "name": "service_model",
-      "sha256": "98cf33229145d0f6e7f9fdd626764e1c2cfd7de08e0b091fa169b41660adb334",
+      "sha256": "8b10d7feff5721bc7dad8887a5a295526faf8de7d12de5833014cda75ab8ea67",
       "tables": 0
     },
     {
       "token": "HUEUSERLATEXBLOCK0003END",
       "name": "support_escape",
-      "sha256": "aff2f84ce64dd8ab7091fc4d90a62e941483b38810e2d69ea2376504489ecfe6",
+      "sha256": "280dc25171f2659b3b092721a30112229f9600b909d13eeac512aa6ecf7d18d1",
       "tables": 0
     },
     {
       "token": "HUEUSERLATEXBLOCK0004END",
       "name": "energy_corollary",
-      "sha256": "1d4a12c9b5e4be6726ed6162f24f1d185ac8b31b088cc207e3d369b60b70730f",
+      "sha256": "b4e723b0b3d327190086c30b84f2769f8a3b4bb0d63cfa6422e9acf8ff8c8477",
       "tables": 0
     },
     {
       "token": "HUEUSERLATEXBLOCK0005END",
       "name": "s2_and_family",
-      "sha256": "f7288ea9ff31720be220d5df948f2d6f5e6623dc21269b45f66ac7a2db84e54b",
-      "tables": 1
+      "sha256": "b73571cf72dd3bb488fad7811458e77a974913f9552ed25c1b0c6357575b8fe9",
+      "tables": 0
     },
     {
       "token": "HUEUSERLATEXBLOCK0006END",
       "name": "perturbation_and_reuse",
-      "sha256": "72c6531096efd08207f960f73c67cea0f29b50798a2c9afe77294727df8e2f26",
+      "sha256": "59329ceb6759d66236a27f62b463a6e38f5b79e1ea7098b5d7e3f30a634e8aa0",
       "tables": 0
     },
     {
       "token": "HUEUSERLATEXBLOCK0007END",
       "name": "routing",
-      "sha256": "e23e7a1765f15f60f4b18e3f56a9063df27de4202c7fd4c91ded24ae8326f4ee",
+      "sha256": "93da1b43040eeb4af23aae42d0f7b52306acbb875255c1390d3c866ce43237a9",
       "tables": 0
     },
     {
       "token": "HUEUSERLATEXBLOCK0008END",
       "name": "overhead",
-      "sha256": "23461463b52268b1a829927d270fe01d20898e4db3d9645cb7ada53f27b9cade",
+      "sha256": "db257ba855037a12fef93a9e897a55b32e851a16146bd4b4f7be6732d71bf03e",
       "tables": 0
     },
     {
       "token": "HUEUSERLATEXBLOCK0009END",
       "name": "ending",
-      "sha256": "a23f2931813b7c8117f335845285e04d0d95ea38c9f83076ea4807a0782406ed",
+      "sha256": "e43ef479ecac7c391b5e3c8f83444b28bbcb81089ebd3f02db6f444ad1e6fd9e",
       "tables": 1
     },
     {

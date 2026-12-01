@@ -26,6 +26,41 @@
       "loo_family_pct": 44.0
     }
   },
+  "dataset_a_rgb_permutation_ablation": {
+    "n_unique_hex_codes": 591,
+    "seeds": [
+      20261201,
+      20261202,
+      20261203,
+      20261204,
+      20261205,
+      20261206,
+      20261207,
+      20261208,
+      20261209,
+      20261210
+    ],
+    "true_rgb100": {
+      "energy_reg_eer_pct": 5.36,
+      "energy_reg_auc": 0.9872,
+      "energy_norm_eer_pct": 4.77,
+      "loo_family_hits": "35/50",
+      "loo_family_pct": 70.0,
+      "exact_hex_eer_pct": 10.71
+    },
+    "shuffled_observed_palette_10seeds": {
+      "energy_reg_eer_pct_mean": 7.59,
+      "energy_reg_eer_pct_sd": 0.6,
+      "energy_reg_eer_pct_min": 7.14,
+      "energy_reg_eer_pct_max": 8.83,
+      "energy_reg_auc_mean": 0.9773,
+      "energy_norm_eer_pct_mean": 8.57,
+      "loo_family_hits_mean": 23.5,
+      "loo_family_pct_mean": 47.0,
+      "seeds_worse_than_true_rgb": 10,
+      "exact_hex_eer_pct_invariant": 10.71
+    }
+  },
   "study_s1_discrete_and_mmd_scores": {
     "CF0_to_CF21": {
       "hex_jsd_all14": {

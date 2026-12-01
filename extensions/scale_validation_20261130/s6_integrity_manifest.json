@@ -1,0 +1,15 @@
+{
+  "study": "S6: Prospective Large-Catalog Scale Validation (71-Model Disjoint 3v3, 187-Model Stealth Canary, 107-Model Four-Language, 189-Model Ecosystem Telemetry)",
+  "date_utc": "2026-11-30",
+  "corpus_jsonl_count": 6,
+  "files": {
+    "extensions/scale_validation_20261130/data/s6a_or_shard_a.jsonl": "be476c2c8bd08107a3991997a648c5719030df392bcd043ab8493478843742f3",
+    "extensions/scale_validation_20261130/data/s6a_or_shard_b.jsonl": "900af28f7ec6f69b7f7dc18e626a13f674ae3940ce7aecf60321085acea5982e",
+    "extensions/scale_validation_20261130/data/s6a_or_shard_c.jsonl": "8fc74c091c50876382e51a9c041320445630c5ac73175ca0b9e3877c7997b805",
+    "extensions/scale_validation_20261130/data/s6b_or_stealth_top25.jsonl": "4d467d7f6ae51230da0c0905657c9dff83e7fbe56ae973bfca758b66b1283bd9",
+    "extensions/scale_validation_20261130/data/s6c_or_backfill_4lang.jsonl": "f6df7de2b3e6d57ec142deac6563adaf5ea188deb598397d8903991fc8180631",
+    "extensions/scale_validation_20261130/data/s6d_or_backfill_stealth.jsonl": "c3db6ea7473a764944429d37208c85a91022f924cf3453b2b0b13e67b09299c9",
+    "extensions/scale_validation_20261130/results/s6_results.json": "0a751922783d7221552ed2bd63ef0e6db07f75c269550fa01e4d1d547e432e64",
+    "extensions/scale_validation_20261130/s6_analyze.py": "426a22a50898b991d681fa794ca090e62b134df8c204431079a07638208fa8f1"
+  }
+}

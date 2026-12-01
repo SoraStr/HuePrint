@@ -23,23 +23,26 @@ endpoint. If the initial score crosses a preset threshold, the monitor
 collects a second batch of responses before flagging the endpoint for
 investigation.
 
-Two mechanisms drive HuePrint's sample efficiency. Multilingual color prompts combine three-channel coordinates with semantic priors to widen per-cell support over single-word batteries~\cite{ref7}, lowering 30-call/side equal error rate (EER) across 20 locked endpoints to 3.49\%--5.00\% and reaching 0.00\% at 150 calls/side. On those coordinates, regularized RGB energy ($\Dereg{}$) raises 56-endpoint family attribution from 42.00\% to 70.00\% at 5.36\% shallow EER, while hybrid scoring ($\Dhyb{}$) cuts 12-host cross-provider EER to 5.93\%. Across 21-day gateway transfers, centered B6v6 cutoffs catch all 182/182 swaps with zero false flags (0/14 vs.\ 6/14 equality rejections).
+Two design principles govern HuePrint's sample efficiency and drift resilience. First, self-delimiting color coordinates combine three-channel continuous support with semantic palette priors. Unlike single-word probes~\cite{ref7}, hex and RGB literals avoid discrete vocabulary collisions and survive mid-thought truncation when pre-answer reasoning leaks past answer-only directives. Second, regularized RGB energy ($\Dereg{}$), zero-bootstrap U-statistic ratios, and multi-scale hybrid scoring ($\Dhyb{}$) measure continuous neighborhood proximity rather than exact string agreement. These estimators absorb benign gateway wrapper edits, cross-host serving differences, and high-entropy long-tail dispersion where strict distribution-equality tests~\cite{ref4} over-reject unchanged checkpoints.
 
 This paper makes three contributions:
 \begin{itemize}
-    \item \textbf{End-to-end Model-as-a-Service (MaaS) consistency protocol:} We formulate versioned audit contracts linking enrollment, private pool subsampling, frozen calibration, two-stage sequential verification, and reference refresh across 38,688 live cloud responses (Datasets A--E and Studies S1--S5).
-    \item \textbf{Perturbation and finite-sample estimator analysis:} We prove discrete Jensen--Shannon divergence (JSD) support-escape bounds and Lipschitz stability for regularized energy ratios, contrasting V-statistic bias with self-centering and zero-bootstrap U-statistic energy ratios.
-    \item \textbf{Operational and competitor benchmark:} Across 56 endpoints and 12 pinned serving stacks, we benchmark HuePrint against open-set LLMmap and native long-form equality testing, alongside within-family swaps, fractional fallback routing, CSS/JSON canaries, and audit overhead.
+    \item \textbf{End-to-end Model-as-a-Service (MaaS) consistency protocol:} We formulate versioned audit contracts that link reference enrollment, private prompt-pool subsampling, frozen threshold calibration, two-stage sequential verification, and authorized reference refresh. We validate the lifecycle on 71,269 live cloud responses across 10 core suites (38,688 calls) and a 189-endpoint commercial catalog study (32,581 calls).
+    \item \textbf{Perturbation and finite-sample estimator analysis:} We derive discrete Jensen--Shannon divergence (JSD) support-escape bounds alongside unified Lipschitz stability bounds for both V- and U-statistic regularized energy ratios. This analysis motivates using zero-bootstrap clipped U-ratios for frozen 1:1 verification and lower-variance estimators for 1:$N$ gallery attribution.
+    \item \textbf{Operational, competitor, and catalog-scale validation:} Across 56 census endpoints, 12 pinned backends, 20 locked competitor-parity models, and 71 unseen commercial models, we evaluate HuePrint against open-set LLMmap and long-form equality tests under mixed fallback routing, stealth CSS/JSON canaries, and sub-cent screening budgets.
 \end{itemize}
 
 \section{Related Work and Service Model}
 
 \subsection{Cloud Service Assurance and LLM Brokerage}
-\textbf{SLA governance and brokered routing.} FrugalGPT~\cite{ref1} and RouteLLM~\cite{ref2} optimize provider-side cost--quality tradeoffs via model cascades and learned routers, while QoS-aware LLM brokering~\cite{ref3} pairs SLA-constrained routing with CUSUM drift tracking. In multi-tenant brokerage, however, consumers cannot observe provider dispatch tables and need low-budget active probing (canary testing) to verify pinned-checkpoint SLAs against silent tier substitutions.
+\textbf{SLA governance and brokered routing.} FrugalGPT~\cite{ref1} and RouteLLM~\cite{ref2} optimize provider-side cost--quality tradeoffs via model cascades and learned routers, while QoS-aware LLM brokering~\cite{ref3} couples SLA-constrained routing with CUSUM drift tracking. In multi-tenant brokerage, however, consumers cannot observe provider dispatch tables and need low-budget active probing (canary testing) to verify pinned-checkpoint SLAs against silent tier substitutions.
 
-\textbf{Service testing and sequential drift monitoring.} Cloud API assurance spans LLM-guided REST API fuzzing (RESTLess~\cite{ref8}), multi-modal microservice anomaly detection (UAC-AD~\cite{ref9}), and concept-drift-triggered edge rejuvenation~\cite{ref10}. White-box telemetry and fuzzers inspect host metrics or schema faults; HuePrint audits black-box completion distributions to separate benign drift from backend swaps.
+\textbf{Service testing and sequential drift monitoring.} Cloud API assurance covers LLM-guided REST API fuzzing (RESTLess~\cite{ref8}), multi-modal microservice anomaly detection (UAC-AD~\cite{ref9}), and concept-drift-triggered edge rejuvenation~\cite{ref10}. White-box telemetry and fuzzers inspect host metrics or schema faults; HuePrint audits black-box completion distributions to separate benign drift from backend swaps.
 
-\textbf{Model and API auditing.} Provider-side watermarks, instructional backdoors, and IP ownership fingerprints \cite{ref11,ref12,ref13} require owner cooperation for theft disputes and cannot audit live third-party endpoints. Passive attribution \cite{ref14,ref15} needs long outputs. Active neural fingerprinters (LLMmap \cite{ref16}, TRAP \cite{ref17}) use roughly eight multi-token queries; LLMmap supports closed- and open-set template matching via a 560M-parameter encoder, yet needs live enrollment and injection or safety prompts. Gao et al. \cite{ref4} test long-form distribution equality via Hamming and k-spectrum string kernels; Cai et al. \cite{ref5} study black-box and logprob substitution tests alongside adaptive routing and hardware enclaves; Zhu et al. \cite{ref6} require white-box reference token probabilities. Biased priors over open choice spaces \cite{ref18,ref19,ref20,ref21} make output preferences a natural consistency signal despite shared-component correlations \cite{ref22,ref23}. Bruckner \cite{ref7} scores 40 unanchored single-word prompts with discrete JSD (7.3\% EER over 165 models) under disabled thinking and short token caps. However, explicit no-think switches and answer-only directives do not reliably stop pre-answer reasoning on open prompts \cite{ref24}. Short caps can cut off the target word mid-thought, while inline preamble blurs unanchored words and discrete JSD gives shifted words zero similarity. HuePrint instead elicits self-delimiting \texttt{\#RRGGBB} and RGB literals under modest completion caps, preserving clean regex extraction and $[0,100]^3$ neighborhood geometry (Table 1).
+\textbf{Model fingerprinting and black-box API auditing.} Provider-side watermarks, instructional backdoors, and IP ownership fingerprints \cite{ref11,ref12,ref13} require model-owner cooperation to resolve theft disputes and cannot audit third-party cloud endpoints from the outside. Passive text attribution \cite{ref14,ref15} instead inspects natural generations, but reliable separation requires long multi-sentence outputs. Active neural fingerprinters such as LLMmap \cite{ref16} and TRAP \cite{ref17} query an endpoint with roughly eight multi-token prompts. Although LLMmap supports open-set matching through a 560M-parameter text encoder, unseen checkpoints still require live enrollment, and half of its queries rely on prompt-injection delimiters or safety-refusal triggers that trip gateway guardrails. Recent endpoint monitors trade off query cost against deployment constraints: Leshin et al. \cite{ref18} compute summed energy distance over neural response embeddings with sequential permutation tests, whereas Chauvin et al. \cite{ref19} (B3IT) detect exact single-token flips at $T=0$ only after spending thousands of discovery queries per endpoint to locate border inputs.
+
+
+\textbf{Distribution equality and compact output priors.} Gao et al. \cite{ref4} test black-box distribution equality on long continuations via Hamming and $k$-spectrum string kernels, Cai et al. \cite{ref5} analyze substitution auditing alongside adaptive routing and hardware enclaves, and Zhu et al. \cite{ref6} require white-box reference token probabilities. Because LLMs exhibit strong, model-specific biases over open choice spaces \cite{ref20,ref21} despite shared pre-training correlations \cite{ref22,ref23}, compact preference prompts offer a lightweight alternative. Bruckner \cite{ref7} scores 40 unanchored single-word prompts across four languages, including color names, using discrete JSD (7.3\% EER across 165 models) under disabled thinking and 1--2-token caps. In practice, however, \texttt{no-\allowbreak{}think} flags and answer-only directives often fail to suppress pre-answer reasoning \cite{ref24}. Tight token caps then cut off responses mid-thought, residual preambles blur unanchored word extraction, and discrete JSD assigns zero similarity whenever outputs shift to adjacent synonyms. HuePrint instead elicits self-delimiting \texttt{\#RRGGBB} and RGB literals under modest completion caps and maps them directly into $[0,100]^3$ at $T=1.0$ without a neural encoder or border-input search (Table 1).
 
 
 \begin{table*}[t]
@@ -49,7 +52,7 @@ This paper makes three contributions:
 \footnotesize
 \setlength{\tabcolsep}{3pt}
 \renewcommand{\arraystretch}{1.08}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr .12\textwidth-6pt\relax}>{\raggedright\arraybackslash}p{\dimexpr .17\textwidth-6pt\relax}>{\raggedright\arraybackslash}p{\dimexpr .19\textwidth-6pt\relax}>{\raggedright\arraybackslash}p{\dimexpr .17\textwidth-6pt\relax}>{\raggedright\arraybackslash}p{\dimexpr .16\textwidth-6pt\relax}>{\raggedright\arraybackslash}p{\dimexpr .19\textwidth-6pt\relax}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr .145\textwidth-6pt\relax}>{\raggedright\arraybackslash}p{\dimexpr .165\textwidth-6pt\relax}>{\raggedright\arraybackslash}p{\dimexpr .175\textwidth-6pt\relax}>{\raggedright\arraybackslash}p{\dimexpr .17\textwidth-6pt\relax}>{\raggedright\arraybackslash}p{\dimexpr .16\textwidth-6pt\relax}>{\raggedright\arraybackslash}p{\dimexpr .185\textwidth-6pt\relax}@{}}
 \toprule
 Method & Access /\allowbreak{} ref. & Probe type & Query budget & Drift /\allowbreak{} perturb. & Guardrail /\allowbreak{} CPU \\
 \midrule
@@ -59,36 +62,38 @@ Zhu et al. \cite{ref6} & White-box ref. probs & General prompts & Rank-uniform b
 Bruckner \cite{ref7} & Text only; enrolled & 40 word prompts & 30--150 calls (1--2 tok.) & Discrete JSD & Directive; <1 ms \\
 LLMmap \cite{ref16} & Text; open-set templ. & 8 inj./safety/ID & 8--24 calls (100 tok.) & Contr. Euclidean & 4/8 flagged; 4.7 s E5 \\
 TRAP \cite{ref17} & Text; opt. suffix & Adversarial suffix & Targeted queries & Suffix match & Adv. str.; high opt. \\
+Leshin et al. \cite{ref18} & Text only; enrolled & Fixed prompt set & 5--20 reps/prompt & Emb. energy + perm. & Benign; neural emb. \\
+Chauvin et al. \cite{ref19} & Text; $T=0$ search & Border inputs & 1k+ search; 1--25 chk & Exact 1-tok. shift & Benign; $T=0$ req. \\
 \textbf{HuePrint} & \textbf{Text only; enrolled} & \textbf{RGB/hex \& CSS/JSON} & \textbf{30--150 calls (\textasciitilde{}7 tok.)} & \textbf{Lipschitz + perm.} & \textbf{0\% flag (S4a); 0.12 ms} \\
 \bottomrule
 \end{tabular}
 \end{table*}
 
 \subsection{Service Aggregation Architecture and Audit Contract}
-\textbf{Roles and observables.} A consumer-side monitor enrolls a declared checkpoint $M^*$ via a trusted reference endpoint $E_{\mathrm{ref}}(M^*)$ and audits a brokered endpoint $E$ over $k$ task--language cells with $n_B$ completions per cell ($n=|U|, m=|V|$ valid parses; Fig.~1). Gateways such as Cloudflare AI Gateway and OpenRouter provide observable routing paths under standard chat-completion access, without weights, hidden states, log-probabilities, or seed control.
+\textbf{Roles and observables.} A consumer-side monitor enrolls a declared checkpoint $M^*$ through a trusted reference endpoint $E_{\mathrm{ref}}(M^*)$ and audits a brokered endpoint $E$ across $k$ task--language cells with $n_B$ completions per cell ($n=|U|$ and $m=|V|$ valid parses; Fig.~1). Aggregation gateways such as Cloudflare AI Gateway and OpenRouter expose standard chat-completion interfaces while abstracting away backend selection. Throughout this interaction, the caller observes only returned text and billing metadata, without access to model weights, hidden states, token log-probabilities, or server-side random seeds.
 
-\textbf{Audit contract and deployment confounders.} An audit contract binds the reference profile, private prompt pool, sampling budget, parser, and frozen threshold version to a pinned-checkpoint SLA (distinct from declared cascades~\cite{ref1,ref2} that route short prompts to a lightweight tier by design). Behavioral consistency complements QoS telemetry without requiring hardware enclaves~\cite{ref5}, while separating checkpoint identity from serving precision. Two gateway mechanisms require explicit handling: response or semantic caching collapses stochastic draws at $T=1.0$ (screened via zero entropy and sub-median latency), and broker system prompts shift color priors unless enrollment shares the wrapper.
+\textbf{Audit contract and operational controls.} A versioned audit contract binds the enrolled reference profile, private prompt pool, sampling budget, parser version, and frozen decision threshold to a pinned-checkpoint SLA. This setting differs from declared cost-saving cascades~\cite{ref1,ref2}, which route simple prompts to lightweight models by agreement. Behavioral consistency complements traditional QoS telemetry without requiring trusted execution enclaves~\cite{ref5}. The contract also accounts for two routine gateway behaviors: response caching can collapse stochastic draws at $T=1.0$ into identical repeats, which we screen out via zero output entropy combined with sub-median latency, and broker system wrappers can shift output priors unless enrollment and auditing traverse the same wrapper.
 
-\textbf{Service-change scenarios and lifecycle.} We evaluate four operational regimes: (1) full checkpoint substitution behind a fixed model identifier; (2) cross-host serving and low-bit precision execution under an unchanged label, where cross-host matching favors invariance across precisions; (3) probabilistic request-level fallback mixing declared and substitute backends; and (4) response reuse via lookup or histogram resampling. Scores below a frozen threshold $\tau$ yield \emph{accept}; crossings trigger two-stage verification before \emph{investigate}, and authorized updates trigger reference refresh.
+\textbf{Service-change scenarios and lifecycle.} We evaluate four operational regimes: (1) full or same-family checkpoint substitution behind a fixed model identifier; (2) cross-host serving across heterogeneous inference engines and numerical precisions under an unchanged checkpoint; (3) fractional request-level fallback that mixes declared and substitute backends; and (4) response reuse via static lookup or reference-histogram resampling. Online audits accept the endpoint when the distance score stays at or below a frozen threshold $\tau$. Scores above $\tau$ trigger an independent Stage-2 confirmation batch before raising an \emph{investigate} alert, while authorized model updates trigger a reference refresh.
 
 \begin{figure*}[t]
 \centering\includegraphics[width=\textwidth]{fig1_service_audit.pdf}
-\caption{Consumer-side audit lifecycle for a brokered LLM service. Enrollment and protocol-matched probes feed a frozen consistency decision; configuration changes require investigation and reference refresh.}\label{fig:1}
+\caption{Consumer-side audit lifecycle for a brokered LLM service. Private CSS/RGB probes yield RGB100 clouds scored against an enrolled reference under a two-stage decision gate; authorized updates refresh the reference profile.}\label{fig:1}
 \end{figure*}
 
 \section{Methodology and Perturbation Analysis}
 
 \subsection{Probes, Parsing, and RGB Coordinates}
 
-The battery crosses 10 tasks with four languages (en, zh, ru, ar) for 40 task-language cells requesting random, favorite, warm, nature, ocean, calm, and night colors in hex (\texttt{\#RRGGBB}) and RGB syntax (Fig. 2; e.g., \emph{``Pick a random color. Reply with only its \#RRGGBB hex code.''}), eliciting pre-training CSS color literals and post-training palette priors across $\Omega_{\mathrm{RGB}}$. Study S4 embeds color choices inside 1-line CSS custom properties (e.g., \texttt{-{}-brand-primary}) and 1-field JSON design tokens; Supplements C--F give complete inventories and verbatim prompts. After stripping reasoning fields and inline tags, the parser extracts the first valid \texttt{\#RRGGBB} code or validated $0\text{--}255$ RGB triplet and marks failures invalid. Valid parses retain canonical uppercase \texttt{\#RRGGBB}, coordinates, syntax, and a strict-only-color flag.
+The core probe battery crosses 10 color tasks with four languages (\texttt{en}, \texttt{zh}, \texttt{ru}, \texttt{ar}) to form 40 task--language cells. Prompts request unconstrained (\texttt{random}, \texttt{favorite}) and semantically anchored (\texttt{warm}, \texttt{nature}, \texttt{ocean}, \texttt{calm}, \texttt{night}) colors in either \texttt{\#RRGGBB} hexadecimal or comma-separated RGB syntax (Fig. 2; e.g., \emph{``Pick a random color. Reply with only its \#RRGGBB hex code.''}). Together, these prompts sample both pre-training CSS literals and post-training palette preferences across the color cube. To avoid bare answer-only directives on filtered gateways, Study S4 embeds the same color choices inside 1-line CSS custom properties (such as \texttt{-{}-brand-primary}) and 1-field JSON design tokens; Supplements C--F list all endpoints and verbatim prompts.
 
 
-For an sRGB code $\mathbf c\in\Omega=\{0,\ldots,255\}^3$ \cite{ref25}, let $\mathbf x=T(\mathbf c)=100\mathbf c/255\in\Omega_{\mathrm{RGB}}=[0,100]^3$; clipped perturbations $\mathbf c'=\operatorname{clip}_{[0,255]^3}(\mathbf c+\boldsymbol\eta)$ with $\|\boldsymbol\eta\|_\infty\le a$ satisfy $\|T(\mathbf c')-T(\mathbf c)\|_2\le 100\sqrt3 a/255$. RGB100 linearly rescales channels without gamma inversion or Lab conversion and is used for all continuous scores, while hard voxels use raw channel units. Supplement A compares uniformly scaled CIELAB, and Supplement B ablates weight regularization.
+During parsing, HuePrint strips reasoning fields and inline \texttt{<think>} tags before extracting the first valid \texttt{\#RRGGBB} literal or $0\text{--}255$ integer RGB triplet. Responses without a valid color literal are marked invalid and still count against the query budget. For each valid sRGB code $\mathbf c\in\Omega=\{0,\ldots,255\}^3$ \cite{ref25}, we map channels linearly to $\mathbf x=T(\mathbf c)=100\mathbf c/255\in\Omega_{\mathrm{RGB}}=[0,100]^3$. Under clipped integer channel noise $\mathbf c'=\operatorname{clip}_{[0,255]^3}(\mathbf c+\boldsymbol\eta)$ with $\|\boldsymbol\eta\|_\infty\le a$, Euclidean displacement in RGB100 satisfies $\|T(\mathbf c')-T(\mathbf c)\|_2\le 100\sqrt3 a/255$. All continuous energy metrics operate in RGB100 units, whereas discrete hex and voxel baselines retain raw $0\text{--}255$ integer channels.
 
 
 \begin{figure*}[t]
 \centering\includegraphics[width=\textwidth]{fig2_rgb_geometry_vs_words.pdf}
-\caption{Five deterministically selected family representatives on the random-color probe. Marker area denotes output frequency and fill denotes actual RGB; the two projections show (R, G) and (B, G). Word probabilities use the matched endpoints and random-color word probe, sorted by decreasing total probability.}\label{fig:2}
+\caption{Five deterministically selected family representatives on the matched random-color probes (30 draws each). (a) Actual sorted RGB responses with unique hex counts. (b) Separated RGB100 clouds (mean and $1\sigma$ ellipses in the R--G plane). (c) Matched single-word responses, where distinct families collide heavily on ``turquoise'' and ``blue''.}\label{fig:2}
 \end{figure*}
 
 \subsection{Discrete JSD and Support Escape}
@@ -120,25 +125,25 @@ With $M=(P+Q)/2$, base-2 JSD \cite{ref26} is
 
 \end{proposition}
 
-Conditioning on observed query colors per cell and adding one random clipped shift per draw, Fig.~3(a) evaluates Eq.~(1) via the empirical query histogram's escape probability. Proposition~1 models coordinate post-processing or sparse-cell non-overlap: genuine $D_{\mathrm{hex}}$ scores saturate toward $1$ when nearby RGB codes miss the enrolled support, while empirical EER depends jointly on impostors (Fig.~3(c); proofs in Supplement~G).
+Proposition~1 explains why exact-match divergence breaks down under sparse sampling or minor coordinate shifts. Whenever nearby query codes land outside the finite reference support, genuine $\Dhex{}$ scores saturate toward $1$. Fig.~3(a) evaluates Eq.~(1) directly on observed query histograms by adding one random clipped channel shift per draw (complete proofs in Supplement~G).
 
 \subsection{Regularized RGB Energy and Hybrid Composite}
 
-For nonempty RGB100 clouds $U,V$, let $n=|U|$, $m=|V|$, and
+For nonempty RGB100 clouds $U,V$ of sizes $n=|U|$ and $m=|V|$, let
 
 
 \begin{equation*}
 d_{UV}=\frac{\sum_{i,j}\|u_i-v_j\|_2}{nm},\qquad d_{UU}=\frac{\sum_{i,i'}\|u_i-u_{i'}\|_2}{n^2},
 \end{equation*}
 
-\noindent with $d_{VV}$ defined analogously, including diagonals. The V-statistic squared energy is $\widehat{\mathcal E}_V^2=2d_{UV}-d_{UU}-d_{VV}$. For distributions on $\mathbb R^3$ with finite first moments, population squared energy satisfies $\mathcal E^2(\mu,\nu)\ge 0$ with equality iff $\mu=\nu$ \cite{ref27,ref28}; applied to empirical measures, $0\le\widehat{\mathcal E}_V^2\le 2d_{UV}$. We therefore define
+\noindent with $d_{VV}$ defined analogously, including diagonals. The V-statistic squared energy is $\widehat{\mathcal E}_V^2=2d_{UV}-d_{UU}-d_{VV}$. For distributions on $\mathbb R^3$ with finite first moments, population squared energy satisfies $\mathcal E^2(\mu,\nu)\ge 0$ with equality iff $\mu=\nu$ \cite{ref27,ref28}; on empirical measures, $0\le\widehat{\mathcal E}_V^2\le 2d_{UV}$. We define
 
 
 \begin{equation}
 \Denergy{}=\frac{\widehat{\mathcal E}_V^2}{2d_{UV}},\qquad\Dereg{}=\frac{\widehat{\mathcal E}_V^2}{2d_{UV}+2\delta_0},
 \end{equation}
 
-\noindent where $\delta_0=15$ RGB100 length units in Eq. (2) and $\Denergy{}=0$ at $d_{UV}=0$. Floating-point evaluation clips $[\widehat{\mathcal E}_V^2]_+=\max(0,\widehat{\mathcal E}_V^2)$ to $[0,2d_{UV}]$ and sets scores to zero when $d_{UV}<10^{-12}$. For constant clouds separated by $\epsilon>0$ ($d_{UU}=d_{VV}=0, d_{UV}=\epsilon$), $\Denergy{}$ jumps from $0$ at $\epsilon=0$ to $1$; by contrast, $\Dereg{}=\epsilon/(\epsilon+\delta_0)\le\epsilon/\delta_0$ varies smoothly.
+\noindent where $\delta_0=15$ RGB100 units in Eq. (2) and $\Denergy{}=0$ at $d_{UV}=0$ (floating-point evaluation clips $[\widehat{\mathcal E}_V^2]_+$ to $[0,2d_{UV}]$ and sets $\Denergy{}=0$ when $d_{UV}<10^{-12}$). When two point-mass clouds separate by a small distance $\epsilon>0$, unregularized $\Denergy{}$ jumps discontinuously from $0$ to $1$. Adding $\delta_0$ in the denominator makes $\Dereg{}=\epsilon/(\epsilon+\delta_0)\le\epsilon/\delta_0$ vary smoothly with displacement.
 
 
 \begin{proposition}[Lipschitz stability of regularized energy ratios]\label{prop:2}\normalfont \emph{For nonempty $U,V\subset\mathbb R^3$, $\delta_0>0$, $d=d_{UV}$, and within-cloud mean distance average $h$ computed with diagonals ($\Dereg{}$) or without diagonals ($|U|,|V|\ge 2$, Section 3.4), let $F(d,h)=(d-h)/(d+\delta_0)$. Moving each point of $V$ by at most $\epsilon$ in Euclidean norm (in arbitrary directions) changes $F(d,h)$ and $[F(d,h)]_+$ by at most $2\epsilon/\delta_0$. Moving every point of $U$ and $V$ by at most $\epsilon$ changes them by at most $4\epsilon/\delta_0$.}
@@ -146,115 +151,99 @@ d_{UV}=\frac{\sum_{i,j}\|u_i-v_j\|_2}{nm},\qquad d_{UU}=\frac{\sum_{i,i'}\|u_i-u
 
 \end{proposition}
 
-For clipped ratios in $[0,1)$, channel shift $a$ bounds one-sided change by $\min\{1, 200\sqrt{3}a/(255\delta_0)\}$ ($0.0906$ at $a=1$, $0.7245$ at $a=8$ for $\delta_0=15$) and remains continuous as $d_{UV}\to 0$. Proposition~2 permits arbitrary worst-case per-point directions, whereas uncoordinated uniform jitter in Fig.~3(b) stays far below this envelope.
-
-Regularized-hybrid ($\Dhybreg{}$), trilinear soft-histogram, and Gaussian Bures--Wasserstein \cite{ref29} controls underperform $\Dereg{}$ on shallow or multimodal clouds (Supplements B and G).
-
+For clipped ratios in $[0,1)$, a channel shift of at most $a$ bounds one-sided score change by $\min\{1, 200\sqrt{3}a/(255\delta_0)\}$, which equals $0.0906$ at $a=1$ and $0.7245$ at $a=8$ when $\delta_0=15$. Proposition~2 bounds worst-case adversarial displacements in arbitrary directions, whereas uncoordinated uniform jitter in Fig.~3(b) produces empirical shifts roughly $15\times$ smaller. Across candidate scales, $\delta_0=15$ is the smallest tested value that yields a non-vacuous bound at $a=8$ while keeping 0\% development EER (Fig.~3(c) inset). Alternative color charts and density approximations, including CIELAB coordinates, trilinear soft histograms, regularized hybrids ($\Dhybreg{}$), and Gaussian Bures--Wasserstein distances~\cite{ref29}, trail $\Dereg{}$ on shallow or multimodal clouds (Supplements~A, B, and~G).
 
 \begin{figure*}[t]
 \centering\includegraphics[width=\textwidth]{fig3_stability_bounds.pdf}
-\caption{Ten fixed jitter seeds per radius on cohorts B and E. (a) Exact hex JSD and its clipping-aware conditional expected lower bound (Proposition 1). (b) Empirical regularized-energy score change vs. Proposition 2's Lipschitz upper bound. (c) Re-swept linear EER for exact hex vs. regularized energy; inset shows $\delta_0$ sensitivity.}\label{fig:3}
+\caption{Ten fixed jitter seeds per radius on cohorts B and E. (a) Exact hex JSD and its conditional expected lower bound (Proposition 1). (b) Empirical regularized-energy change under uniform jitter vs. Proposition 2's worst-case Lipschitz bound. (c) Re-swept linear EER under jitter; inset shows clean EER and scaled $a=8$ Lipschitz bound across $\delta_0$.}\label{fig:3}
 \end{figure*}
 
-\textbf{Hybrid composite and decision rules.} Across heterogeneous serving hosts (Study S2), discrete formatting habits complement continuous RGB coordinates. The auxiliary term $\Dside{}$ averages JSD over visible syntax (hex letter case, \texttt{\#} prefix, or RGB comma spacing, including all-digit \texttt{numeric\_\allowbreak{}only} hex codes covering $5.96\%$ of RGB), available first reasoning words, and log-binned reasoning lengths (\texttt{usage.\allowbreak{}reasoning\_\allowbreak{}tokens} before visible character counts). Because $\Dside{}$ also reads syntax and envelope metadata, Supplement B ablates content-only and color-only variants across cohorts. The fixed hybrid composite is
+\textbf{Hybrid composite and decision rules.} When open-weight checkpoints run across heterogeneous cloud hosts (Study S2), surface formatting habits provide useful signal alongside RGB coordinates. An auxiliary divergence $\Dside{}$ averages discrete JSD over visible color syntax, initial reasoning words when present, and log-binned reasoning lengths; Supplement B reports content-only and color-only decontamination ablations that strip API envelope fields. A fixed linear combination of voxel, exact-hex, continuous energy, and formatting terms defines the multi-scale composite
 
 
 \begin{equation}
 \begin{aligned}\Dhyb{}&=0.35\Dvox{}+0.25\Dhex{}\\&\quad+0.25\Denergy{}+0.15\Dside{}.\end{aligned}
 \end{equation}
 
-In Eq. (3), scores average shared eligible cells and accept at $S\le\tau$. Development genuine and impostor scores $G,I$ define $\tau_{\mathrm{mid}}=(\max G+\min I)/2$ and $\tau_{\mathrm{u0}}=\operatorname{nextafter}(\min I,-\infty)$ (zero FAR holds on development negatives). AUC gives ties half weight, linear EER interpolates adjacent ROC points under re-swept thresholds, and frozen FAR/FRR evaluate deployment cutoffs.
+In Eq. (3), per-cell scores are averaged across shared eligible cells, and an audit accepts the endpoint when $S\le\tau$. On development data, genuine scores $G$ and impostor scores $I$ define the midpoint threshold $\tau_{\mathrm{mid}}=(\max G+\min I)/2$ and the zero-false-accept threshold $\tau_{\mathrm{u0}}=\operatorname{nextafter}(\min I,-\infty)$. For threshold-free ranking, AUC assigns half weight to ties and linear EER interpolates adjacent ROC points; deployment experiments report false accept and false reject rates (FAR/FRR) under untouched frozen cutoffs.
 
 
 \subsection{Enrollment Calibration and Finite-Sample Energy Estimators}
 
-\textbf{Self-dispersion centering and equality testing.} For each reference and cell, we bootstrap two enrollment-only clouds matching reference and planned query sizes across 256 fixed-seed draws. Averaging across eligible cells yields $\mu_{\mathrm{self}}$ without query data or test labels, defining $\Delta_D=D-\alpha\mu_{\mathrm{self}}$. We compare raw scores, $\alpha=1$, and B-only leave-one-model-out selection over $\{0,0.25,0.5,1,1.5,2\}$ (ties break toward $\alpha=1$). Protocol-specific B splits fit frozen thresholds: B3v3 (20 cells; used on E), B6v6 (20 cells; matched S1 check), and B8v7 (40 cells). Adapting the two-sample energy test \cite{ref28} to stratified cells, we average $nm\widehat{\mathcal E}_V^2/(n+m)$ across cells over 999 within-cell label permutations with $p=(1+\#\{T_b\ge T_{\mathrm{obs}}\})/1000$ at $p\le0.05$.
-
-
-\textbf{Finite-sample V- vs. U-statistic energy.} For independent IID samples of sizes $n,m$ ($a_P=\mathbb E\|X-X'\|$, $a_Q=\mathbb E\|Y-Y'\|$), the nonnegative V numerator satisfies $\mathbb E[\widehat{\mathcal E}_V^2]=\mathcal E^2(P,Q)+a_P/n+a_Q/m$. We retain V-statistic $\Dereg{}$ as the baseline score across all 10 suites because it remains defined on single-response cells ($n_c=1$) in sparse shallow slices. When protocols enforce $n,m\ge2$ valid parses per cell, replacing diagonal-inclusive within-cloud means with unbiased off-diagonal U-statistic means yields
+\textbf{Zero-bootstrap U-statistic energy vs. V-statistic baseline.} On finite samples of sizes $n$ and $m$ with within-distribution mean distances $a_P=\mathbb E\|X-X'\|$ and $a_Q=\mathbb E\|Y-Y'\|$, the diagonal-inclusive V-statistic numerator carries a positive self-dispersion bias: $\mathbb E[\widehat{\mathcal E}_V^2]=\mathcal E^2(P,Q)+a_P/n+a_Q/m$. High-entropy checkpoints therefore receive systematically higher raw genuine scores under small sample budgets. Whenever an audit contract enforces at least two valid parses per cell ($n_c,m_c\ge2$), replacing diagonal-inclusive means with unbiased off-diagonal U-statistic means yields
 
 
 \begin{equation*}
 \widehat{\mathcal E}_U^2=2d_{UV}-\frac{n}{n-1}d_{UU}-\frac{m}{m-1}d_{VV}
 \end{equation*}
 
-\noindent and the zero-bootstrap clipped U-statistic energy ratio $[\widehat{\mathcal E}_U^2]_+/(2d_{UV}+2\delta_0)\in[0,1)$, which inherits Proposition 2's $2\epsilon/\delta_0$ one-sided and $4\epsilon/\delta_0$ two-sided stability bounds on shared $n_c,m_c\ge 2$ cells (unclipped U variants in Supplement K Table S9).
+\noindent and the \emph{zero-bootstrap clipped U-statistic energy ratio} $u_{\mathrm{reg,clip}}=[\widehat{\mathcal E}_U^2]_+/(2d_{UV}+2\delta_0)\in[0,1)$. By Proposition 2, $u_{\mathrm{reg,clip}}$ retains the exact $2\epsilon/\delta_0$ and $4\epsilon/\delta_0$ Lipschitz bounds without bootstrap resampling during enrollment (Supplement K and Table S9 analyze signed U variants and point-mass boundary cases). This bias--variance trade-off defines a clear division of labor across regimes: U-debiasing removes self-dispersion inflation for 1:1 frozen-threshold verification at $n_c,m_c\ge 2$, whereas lower-variance $\Dereg{}$ (defined down to $n_c=1$) and $\Dhyb{}$ serve sparse slices, cross-host matching, and 1:$N$ gallery attribution.
+
+
+\textbf{Self-dispersion centering and permutation testing.} In sparse regimes where $n_c=1$ can occur, monitors can instead subtract V-statistic bias through enrollment-only self-centering $\Delta_D=D-\alpha\mu_{\mathrm{self}}$. Here $\mu_{\mathrm{self}}$ is estimated from 256 fixed-seed bootstrap splits of the enrollment profile alone, using $\alpha=1$ selected by leave-one-model-out cross-validation on Dataset B. All frozen deployment thresholds are fitted once on protocol-matched Dataset B splits: shallow 3v3 (\texttt{B3v3}), moderate 6v6 (\texttt{B6v6}), and full-depth 8v7 (\texttt{B8v7}). When comparing queries against a reference on the same gateway \cite{ref28}, we also run stratified permutation tests that average $nm\widehat{\mathcal E}_V^2/(n+m)$ across cells over 999 within-cell label shuffles at $p\le0.05$.
 
 
 \subsection{Completion Baselines and Competitor Protocols}
 
-Adapting Gao et al.'s one-hot MMD and $L_1$ tests \cite{ref4} to raw short strings preserves whitespace, case, and invalid outputs (empirical TV $= \tfrac12 L_1$). For $n,m\ge2$ and $k(s,t)=\mathbf1[s=t]$,
-
-
-\begin{equation*}
-\begin{aligned}\widehat{\mathrm{MMD}}_u^2&=\frac{\sum_{i\ne i'}k(x_i,x_{i'})}{n(n-1)}+\frac{\sum_{j\ne j'}k(y_j,y_{j'})}{m(m-1)}\\
-&\quad-\frac{2\sum_{i,j}k(x_i,y_j)}{nm},\end{aligned}
-\end{equation*}
-
-\noindent averaged across cells (exact rational MMD-U, 999 permutations); invalid parses still consume call budgets. Study S3 tests $N\in\{6,10,20,30\}$ ($n=m=N/2$) across up to 40 $K$-cell subsets ($K=1,\ldots,10$), with ten fixed RGB-jitter seeds.
-
-
-Study S5 evaluates two native competitor protocols on the 20 locked OpenRouter models (Supplement M). \textbf{Open-set LLMmap} \cite{ref16} runs its verbatim eight queries (\texttt{max\_\allowbreak{}tokens=\allowbreak{}100}) through the official E5-large backbone and \texttt{InferenceModelLLMmap} to produce 384-d Euclidean templates. \textbf{Native long-form Model Equality Testing} \cite{ref4} uses 10 neutral Wikipedia continuation prompts (\texttt{max\_\allowbreak{}tokens=\allowbreak{}64}, $T=1.0$) scored with official Unicode \texttt{mmd\_\allowbreak{}hamming} ($<10^{-14}$ discrepancy) and character 4-gram cosine MMD.
+To benchmark color coordinates against discrete text equality on short outputs, we adapt Gao et al.'s one-hot string MMD and $L_1$ tests \cite{ref4} using an exact rational off-diagonal U-statistic MMD with indicator kernel $k(s,t)=\mathbf1[s=t]$ averaged across cells (999 permutations; invalid parses still consume call budgets). Study S3 evaluates total per-cell budgets $N\in\{6,10,20,30\}$ ($n=m=N/2$) across up to 40 $K$-cell subsets ($K=1,\ldots,10$) and ten RGB-jitter seeds. Study S5 then compares HuePrint head-to-head against two native competitors on the same 20 locked OpenRouter endpoints (Supplement M): \emph{open-set LLMmap} \cite{ref16}, which embeds eight verbatim prompts at \texttt{max\_\allowbreak{}tokens=\allowbreak{}100} into 384-dimensional templates via its 560M E5-large encoder, and \emph{native long-form Model Equality Testing} \cite{ref4}, which scores 10 Wikipedia continuation prompts at \texttt{max\_\allowbreak{}tokens=\allowbreak{}64} and $T=1.0$ using official Unicode \texttt{mmd\_\allowbreak{}hamming} and character 4-gram cosine MMD.
 
 
 \section{Experimental Design and Dataset Architecture}
 
-Five baseline datasets (A--E, Oct. 2026; 11,888 unique calls) and five online studies (S1--S5, Nov. 2026; 26,800 calls) yield \textbf{38,688} cloud responses (Table 2). All analyses run offline in pure NumPy over 15 read-only JSONL logs protected by deduplication, fixed seeds, and SHA-256 manifests.
+Five baseline datasets (A--E; 11,888 unique calls), five controlled live studies (S1--S5; 26,800 calls), and prospective catalog validation (Study S6; 32,581 calls) comprise 71,269 deduplicated cloud responses across 21 SHA-256-locked JSONL logs (Table 2). Datasets A--E set development thresholds, budget scaling, paraphrase sensitivity, word baselines, and initial held-out transfer; Studies S1--S5 test longitudinal gateway drift, multi-provider serving stacks, locked parity, stealth canaries, and native competitors; and Study S6 evaluates untouched zero-shot generalization at catalog scale. Every statistical analysis runs deterministically offline in single-threaded NumPy; all scripts, SHA-256 manifests, and frozen logs are publicly archived at \url{https://doi.org/10.5281/zenodo.24340930} (\url{https://github.com/SoraStr/HuePrint}).
 
 
 \begin{table*}[t]
 \centering
-\caption{Cloud Response Datasets}
+\caption{Cloud Response Datasets (71,269 Deduplicated API Calls Across 21 Frozen Logs)}
 \label{tab:source-2}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
 \renewcommand{\arraystretch}{1.08}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.208589\textwidth-6pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.134969\textwidth-6pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.196319\textwidth-6pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.073620\textwidth-6pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.128834\textwidth-6pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.257669\textwidth-6pt\relax}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr .18\textwidth-6pt\relax}>{\raggedright\arraybackslash}p{\dimexpr .13\textwidth-6pt\relax}>{\raggedright\arraybackslash}p{\dimexpr .18\textwidth-6pt\relax}>{\raggedright\arraybackslash}p{\dimexpr .08\textwidth-6pt\relax}>{\raggedright\arraybackslash}p{\dimexpr .13\textwidth-6pt\relax}>{\raggedright\arraybackslash}p{\dimexpr .30\textwidth-6pt\relax}@{}}
 \toprule
 Suite /\allowbreak{} Dataset & Models /\allowbreak{} Endpoints & Probe Grid (Cells $\times$ Reps) & Unique Calls & Valid Parsed (Rate) & Primary Evaluation Objective \\
 \midrule
-\textbf{Dataset A} (Census) & 56 (11 families) & $8 \times 6$ (4 tasks $\times$ \texttt{en/\allowbreak{}zh}) & 2,688 & 2,611 (97.14\%) & Broad census, family/sublineage EER, side-channel check \\
-\textbf{Dataset B} (Dev Scaling) & 10 dev models & $40 \times 15$ (10 tasks $\times$ 4 langs) & 5,520 & 5,932/6,000 (98.87\%) & $(n,k)$ budget grid, service-change tests, threshold calibration \\
-\textbf{Dataset C} (Paraphrase) & 10 dev models & $16 \times 8$ ($P_1, P_2$ rewordings) & 1,280 & 1,262 (98.59\%) & Within-pool verification vs. $P_0 \to P_1/P_2$ template shift \\
+\textbf{Dataset A} (Census) & 56 (11 families) & $8 \times 6$ (4 tasks $\times$ \texttt{en/\allowbreak{}zh}) & 2,688 & 2,611 (97.14\%) & Broad shallow census, family attribution, side check \\
+\textbf{Dataset B} (Dev Scaling) & 10 dev models & $40 \times 15$ (10 tasks $\times$ 4 langs) & 5,520 & 5,932/6,000 (98.87\%) & $(n,k)$ budget grid, perturbations, frozen $\tau$ fit \\
+\textbf{Dataset C} (Paraphrase) & 10 dev models & $16 \times 8$ ($P_1, P_2$ rewordings) & 1,280 & 1,262 (98.59\%) & Within-pool verification vs. $P_0 \to P_1/P_2$ shift \\
 \textbf{Dataset D} (Word Baseline) & 10 dev models & $20 \times 6$ (10 word tasks $\times$ \texttt{en/\allowbreak{}zh}) & 1,200 & 1,196 (99.67\%) & Call-parity word baseline vs. \texttt{B-\allowbreak{}20x6} \\
-\textbf{Dataset E} (Held-Out) & 10 non-B models & $20 \times 6$ (10 color tasks $\times$ \texttt{en/\allowbreak{}zh}) & 1,200 & 1,187 (98.92\%) & \texttt{+6.\allowbreak{}74h} \texttt{A-\allowbreak{}>E} check, frozen \texttt{B-\allowbreak{}>E} transfer, OOS jitter \\
-\textbf{Study S1} (\texttt{T+21.\allowbreak{}3d} \& GW) & 14 $\times$ 2 gateways & $20 \times 6$ (\texttt{CF} \& \texttt{OR} gateways) & 3,360 & 3,338 (99.35\%) & 21.32-day drift \& \texttt{CF <-\allowbreak{}> OR} cross-gateway transfer \\
+\textbf{Dataset E} (Held-Out) & 10 non-B models & $20 \times 6$ (10 color tasks $\times$ \texttt{en/\allowbreak{}zh}) & 1,200 & 1,187 (98.92\%) & Held-out \texttt{B-\allowbreak{}>E} frozen transfer and OOS jitter \\
+\textbf{Study S1} (\texttt{T+21d} \& GW) & 14 $\times$ 2 gateways & $20 \times 6$ (\texttt{CF} \& \texttt{OR} gateways) & 3,360 & 3,338 (99.35\%) & 21-day drift \& \texttt{CF <-\allowbreak{}> OR} cross-gateway transfer \\
 \textbf{Study S2} (Multi-Provider) & 6 weights $\times$ 3 hosts & $20 \times 6$ (12 pinned backends) & 2,160 & 2,147 (99.40\%) & Cross-host matching (\texttt{int4}/\texttt{fp4}/\texttt{fp8}/\texttt{bf16}/LPU) \\
-\textbf{Study S3} (Locked Parity) & 20 (8 families) & $10 \times 30 \times 2$ (completion cap 64) & 12,000 & 11,985 (99.88\%) & Matched 15v15 parity benchmark against Bruckner with a 64-token cap \\
-\textbf{Study S4} (Structured Canaries) & 20 (8 families) & \texttt{S4a} $16\times 10$ + \texttt{S4b} $16\times 6$ & 5,120 & 5,087 (99.36\%) & CSS/JSON canary parsing and gateway regex pass rates \\
-\textbf{Study S5} (Competitors) & 20 (8 families) & \texttt{S5a} $8\times 6$, \texttt{S5b} $10\times 10$, \texttt{S5c} $10\times 6$ & 4,160 & 4,160 HTTP 200 (100\%) & Head-to-head LLMmap \cite{ref16}, Gao \cite{ref4}, \& same-day HuePrint \\
+\textbf{Study S3} (Locked Parity) & 20 (8 families) & $10 \times 30 \times 2$ (cap 64) & 12,000 & 11,985 (99.88\%) & Matched 15v15 parity benchmark against Bruckner with a 64-token cap \\
+\textbf{Study S4} (Canaries) & 20 (8 families) & \texttt{S4a} $16\times 10$ + \texttt{S4b} $16\times 6$ & 5,120 & 5,087 (99.36\%) & CSS/JSON canary parsing and gateway rule pass rates \\
+\textbf{Study S5} (Competitors) & 20 (8 families) & \texttt{S5a} $8\times 6$, \texttt{S5b} $10\times 10$, \texttt{S5c} $10\times 6$ & 4,160 & 4,160 HTTP 200 (100\%) & Head-to-head LLMmap \cite{ref16}, Gao \cite{ref4}, \& HuePrint \\
+\textbf{Study S6} (Catalog Scale) & 189 (76 providers) & \texttt{S6a}--\texttt{S6d} (4-lang \& stealth) & 32,581 & 31,570 (96.90\%) & Disjoint 71-model transfer, 187m stealth \& telemetry \\
 \bottomrule
 \end{tabular}
-\par\vspace{3pt}\begin{minipage}{\textwidth}\footnotesize B combines 5,520 unique calls with 480 A rows (6,000). Three of 12,000 S3 responses reached the length limit (two color, one word; one valid). S5c parses 1,200/1,200 (100.00\%) valid colors; S5a and S5b evaluate free-form text completions directly.\end{minipage}
+\par\vspace{3pt}\begin{minipage}{\textwidth}\footnotesize B combines 5,520 unique calls with 480 A rows (6,000). Three of 12,000 S3 responses reached the length limit (two color, one word; one valid). S5c parses 1,200/1,200 (100\%) valid colors, while S5a and S5b score free-form completions directly.\end{minipage}
 \end{table*}
 
-Requests disable optional thinking where supported and lock completion caps at 64 tokens across S2, S3, S5b, and S5c (100 in S5a per LLMmap; 128 in S4; 16--256 in A--E). Live OpenRouter studies (\texttt{S1\_\allowbreak{}OR21}, S2--S5) fix \texttt{temperature=\allowbreak{}1.\allowbreak{}0}, whereas earlier Cloudflare Gateway logs (A--C and gateway targets in D, E, \texttt{S1\_\allowbreak{}CF21}) kept provider temperature defaults. In \texttt{S1\_\allowbreak{}OR21}, five reasoning models also received \texttt{reasoning.\allowbreak{}effort=\allowbreak{}"low"}. On the nine endpoints without that override, $\Dereg{}$ and $\Dhyb{}$ still maintain 0.00\% EER versus 22.22\%--44.44\% permutation false rejections (Supplement K), showing that score-based color auditing tolerates minor wrapper parameter drift.
+\textbf{Real-world broker heterogeneity.} Across the live OpenRouter suites (\texttt{S1\_\allowbreak{}OR21} and Studies S2--S6), requests set \texttt{temperature=\allowbreak{}1.\allowbreak{}0} and disable optional thinking where supported, while earlier Cloudflare logs retain provider defaults (cohort-level settings in Supplement K). Rather than filtering out gateway quirks, we preserve natural multi-provider load balancing, which affects 5--7 of 20 endpoints in Studies S1/S3/S4 and 27.5\% of Study S6, compared with \texttt{0/\allowbreak{}18} in host-pinned Study S2. We likewise retain imperfect reasoning suppression: on \texttt{s3-\allowbreak{}deepseek-\allowbreak{}v3.\allowbreak{}2}, for instance, upstream host \texttt{GMICloud} ignored no-think parameters and billed up to 907 tokens per call, consistent with thinking inertia \cite{ref24}. Preamble stripping keeps color extraction reliable, and our cost accounting charges every billed token.
 
 
-Study S2 pins each backend (\texttt{0/\allowbreak{}18} mixed), whereas OpenRouter load-balances 5--7 of 20 endpoints across S1, S3, and S4 (mean odd/\allowbreak{}even sub-provider TV 0.0419 on S3). On S3 \texttt{s3-\allowbreak{}deepseek-\allowbreak{}v3.\allowbreak{}2}, sub-provider \texttt{GMICloud} ignored thinking suppression (up to 907 billed tokens), confirming that no-think flags do not guarantee answer-only output \cite{ref24}. Sharing a 64-token cap and stripping reasoning traces keeps both color and word baselines parseable, while cost accounting retains every billed token.
+\section{Empirical Evaluation}
+
+\subsection{Shallow Census, Budget Scaling, and Template Parity (Datasets A--C)}
+
+\textbf{Shallow census verification and family attribution (Dataset A).} Across 56 endpoints from 11 model families in Dataset A ($8\times 6$ grid, 3v3 split; Table 3), continuous RGB energy halves the binary verification error of exact-hex $\Dhex{}$ (10.71\% EER), with $\Dereg{}$ reaching 5.36\% and $\Denergy{}$ reaching 4.77\%. Because sibling checkpoints rarely emit identical hex strings within six draws, exact string MMD recovers only 42\% (21/50) of families in leave-one-out 1-NN attribution, whereas continuous RGB proximity ($\Dereg{}$: 70\%) and coarse voxels ($\Dvox{}$: 78\%) nearly double family recovery through shared palette priors. To check whether this gain reflects true color geometry rather than generic continuous smoothing, we randomly permute the RGB100 coordinates assigned to Dataset A's 591 observed hex codes across 10 seeds while holding exact string frequencies and $\Dhex{}$'s 10.71\% EER fixed (Supplement B). Shuffled coordinates degrade $\Dereg{}$ on all 10 seeds to $7.59\%\pm 0.60\%$ EER and drop 1-NN family attribution from 70.0\% to 47.0\%.
 
 
-\section{Empirical Evaluation: Baseline and Live External-Validity Studies}
-
-\subsection{Census, Budget Scaling, and Paraphrase Shift (Datasets A--C)}
-
-\textbf{56-endpoint census (Dataset A).} Across 56 endpoints in 11 families ($8\times 6$, 3v3 split, $\ge 2$ valid parses/half), we pair 56 genuine models against 3,080 all-pairs, 2,958 cross-sublineage, and 2,476 cross-vendor-family impostors, alongside leave-one-out 1-NN family attribution over 50 multi-member-family models (Table 3). On this shallow grid, continuous RGB energy leads binary verification ($\Dereg{}$ 5.36\% and $\Denergy{}$ 4.77\% EER, versus 6.42\% raw / 8.02\% canonical-hex MMD-U and 10.71\% exact-hex $\Dhex{}$). Because related checkpoints rarely collide on identical hex literals across six draws, exact string MMD recovers only 21/50 (42.00\%) families. By contrast, RGB100 proximity ($\Dereg{}$: 70.00\%) and coarse voxels ($\Dvox{}$: 78.00\%) capture shared family priors. Both side-channel decontamination and relaxing cell eligibility to $\ge 1$ parse leave $\Dereg{}$ unchanged at 5.36\% (Supplement B).
-
-
-\textbf{Budget scaling (Dataset B) and paraphrase shift (Dataset C).} Scaling B to $40\times 15$ yields 1.0000 AUC and 0.00\% EER across all nonparametric color metrics. In Fig. 4(a), broader prompt coverage beats depth alone: 60 draws at $(n=15,k=4)$ give 1.78\% mean EER versus 0.46\% for 96 draws at $(n=6,k=16)$. On Dataset C (10 models, $8\times 8$ across rewording $P_1$ and design framing $P_2$; Supplement I), $\Dereg{}$ achieves 0.00\% ($P_1$) and 1.11\% ($P_2$) within-pool EER. Zero-shot cross-template comparisons ($P_0\to P_1$, $P_0\to P_2$) rise to 17.78\% and 11.11\% EER ($\Dhex{}$: 10.00\% and 8.89\%), confirming that audits require template-matched references (Section 6.1).
+\textbf{Budget scaling and template matching (Datasets B and C).} On Dataset B's full $40\times 15$ grid, all nonparametric color metrics reach 1.0000 AUC and 0.00\% EER. Once each cell collects at least $n\ge 6$ total responses (3v3; Fig. 4(a)), prompt breadth ($k$) reduces error faster than repetition depth ($n$) on the same prompts. Near a 64-call total budget, a balanced $(n=8, k=8)$ schedule achieves 1.0\% EER, compared with 1.8\% for depth-heavy $(n=15, k=4)$ and 5.4\% for under-sampled $(n=4, k=16)$. On Dataset C (Supplement I), $\Dereg{}$ holds 0.00\%--1.11\% EER when enrollment and audit draw from the same paraphrased pool ($P_1$ or $P_2$), whereas zero-shot cross-template comparisons ($P_0\to P_1/P_2$) rise to 11.1\%--17.8\% EER. Audit contracts should therefore sample matched templates from a pre-enrolled private pool (Section 6.1).
 
 
 \begin{figure*}[t]
 \centering\includegraphics[width=\textwidth]{fig4_budget_and_drift.pdf}
-\caption{(a) Mean $\Dhyb{}$ linear EER over the B sampling-budget grid. (b) Genuine and impostor regularized-energy scores across B, E (both $20\times 6$, 3v3), and S1 ($20\times 6$, 6v6), with frozen B3v3 ($\tau=0.148$, dashed) and budget-matched B6v6 ($\tau=0.113$, dotted) cutoffs.}\label{fig:4}
+\caption{(a) Mean $\Dhyb{}$ EER over Dataset B's $(n,k)$ budget grid; near 64 total calls, balanced $8\times 8$ (1.0\%, green solid) beats depth-heavy $15\times 4$ (1.8\%, orange dashed) and under-sampled $4\times 16$ (5.4\%, gray dotted). (b) Genuine and impostor $\Dereg{}$ scores across B, E, and 21-day S1 transfers with frozen B3v3 and matched B6v6 cutoffs.}\label{fig:4}
 \end{figure*}
 
-\subsection{Matched Baselines and Head-to-Head Competitor Benchmark (Dataset D, Studies S3 and S5)}
+\subsection{Word Parity and Competitor Benchmark (Dataset D, Studies S3 and S5)}
 
-\textbf{Single-word parity (Dataset D and Study S3).} On B-20\ensuremath{\times}6 versus D at 30 calls/side ($K=10$, 40 subsets), color prompts cut clean EER from 4.52\% (Word MMD-U) and 5.23\% (Word JSD) to 0.94\% (Color MMD-U) and 1.00\% ($\Dereg{}$), while widening per-cell output support from 7.05 to 18.65 distinct values. By 60 calls/side ($K=20$), every metric except Word JSD (1.11\% Word JSD; Supplement K) reaches 0.00\% EER. On S3's 20 locked models (Table 4; full $16\times 9$ grid in Table S8), parsing succeeds on 99.97\% color and 99.78\% word calls. Across the full 10-probe battery, color cuts EER from 6.25\%--8.04\% to 3.49\%--5.00\% at $N=6$ and reaches 0.00\% versus 1.32\%--5.00\% for Bruckner's word battery at $N=30$.
+\textbf{Matched single-word parity (Dataset D and Study S3).} Under matched 30-call/side budgets on the development models (\texttt{B-\allowbreak{}20\ensuremath{\times}6} vs. Dataset D), color prompts expand mean per-cell support from 7.1 to 18.7 distinct outputs and lower clean EER roughly fivefold relative to single-word baselines. At 60 calls/side, color energy reaches 0.00\% EER versus 1.11\% Word JSD (Supplement K).
 
 
-Even when restricted to the two shared unanchored concepts (\texttt{random} and \texttt{favorite}), hex codes already beat words on shallow 3v3 MMD-U (17.92\% vs. 20.21\% EER; Supplement K) before converging at 15v15 (5.26\% vs. 5.00\%). Thus, wider per-cell support and semantic color priors drive the clean prompt-level gain. Continuous RGB geometry supplies three orthogonal advantages: sparse-census accuracy (Dataset A, Study S5c), frozen cross-gateway stability (Study S1), and perturbation resilience. Under synthetic $\pm 8$ channel jitter, discrete string metrics collapse to 35.40\%--50.01\% EER (100.00\% MMD-U permutation rejection at $p\le 0.05$, Sections 3.4--3.5), whereas $\Dereg{}$ holds 0.00\%--5.00\% (Fig. 5(a)).
+Across Study S3's 20 locked OpenRouter endpoints (Table 4; full sweep in Table S8), HuePrint lowers shallow 30-call/side EER from 6.25\%--8.04\% on words to 3.49\%--5.00\% on colors. At 150 calls/side, color verification reaches 0.00\% EER while Bruckner's single-word battery retains 1.32\%--5.00\% EER. Under bounded $\pm 8$ channel jitter, discrete exact-match metrics collapse toward chance (Sections 3.4--3.5), whereas $\Dereg{}$ holds 5.00\% EER at $N=6$ and 0.00\% at $N=30$ (Fig. 5(a)).
 
 
 \begin{table*}[t]
@@ -277,7 +266,7 @@ $\Dvox{}$ & 0.9489 & 8.83\% /\allowbreak{} 8.93\% & 8.93\% & 8.93\% & 39/50 (78.
 $\Dside{}$ & 0.7804 & 30.32\% /\allowbreak{} 30.32\% & 29.76\% & 28.56\% & 17/50 (34.00\%) \\
 \bottomrule
 \end{tabular}
-\par\vspace{3pt}\begin{minipage}{\textwidth}\footnotesize Cells require $\ge 2$ valid parses in both halves per endpoint; canonical-hex MMD-U yields 8.02\% linear EER and 22/50 (44.00\%) LOO family attribution.\end{minipage}
+\par\vspace{3pt}\begin{minipage}{\textwidth}\footnotesize Cells require $\ge 2$ valid parses in both halves per endpoint.\end{minipage}
 \end{table*}
 
 \begin{table}[t]
@@ -305,16 +294,10 @@ N & Probe /\allowbreak{} stat. & K=1 & K=4 & K=10 & K=10, \ensuremath{\pm}8 \\
 \end{tabular}
 \end{table}
 
-\textbf{Head-to-head competitor benchmark (Study S5).} On November 20, 2026, we ran LLMmap \cite{ref16} (S5a, 960 calls), Gao et al. \cite{ref4} native long-form continuations (S5b, 2,000 calls), and a same-day HuePrint anchor (S5c, 1,200 calls, 100.00\% valid) on the locked 20 OpenRouter models in one session (Table 5; Supplement M).
+\textbf{Same-day competitor benchmark (Study S5).} Study S5 evaluates HuePrint alongside open-set LLMmap \cite{ref16} and Model Equality Testing \cite{ref4} in a single same-day session across the 20 locked OpenRouter endpoints (Table 5, Fig. 6(a); Supplement M). At 30 calls/side (\texttt{0.\allowbreak{}0068 USD} under Scenario G, 219 output tokens), HuePrint averages 3.48\% all-pairs and 5.18\% within-family EER across all ten balanced 3v3 partitions. At a matched dollar budget (\texttt{0.\allowbreak{}0075 USD}, 10 long-form continuations/side), Gao et al.'s \cite{ref4} Hamming and 4-gram string kernels incur 19.47\% and 11.09\% within-family EER. To reach 0.00\% clean EER, the 4-gram continuation kernel requires 30 long-form calls/side at 3.28\ensuremath{\times} the API spend and 8.6\ensuremath{\times} the output tokens of 30-call HuePrint.
 
 
-\textbf{Dollar-matched and within-family accuracy.} Matching HuePrint S5c's 30-call Scenario G spend (0.0068 USD, 219 output tokens) restricts Gao et al.'s U-statistic ($n_c\ge 2$) to 10 calls/side (0.0075 USD). At that cost-matched budget, official \texttt{mmd\_\allowbreak{}hamming} and the character 4-gram kernel incur 19.47\% and 11.09\% within-family EER (Table 5), versus 0.00\% for HuePrint $\Dereg{}$ on the matched \texttt{0.\allowbreak{}.\allowbreak{}2} vs. \texttt{3.\allowbreak{}.\allowbreak{}5} split (odd/\allowbreak{}even: 5.26\%). Across all $\binom{6}{3}/2=10$ balanced 3v3 S5c splits, $\Dereg{}$ averages 3.48\% all-pairs (SD 1.63 pp) and 5.18\% within-family EER (range 0.00\%--7.89\%, SD 2.15 pp), outperforming Color MMD-U (4.94\% / 5.78\%; Supplement M). Even at 50 long-form calls (0.0371 USD G, exceeding HuePrint S3's 150-call 0.0345 USD), \texttt{mmd\_\allowbreak{}hamming} retains 5.26\% within-family EER and 10.00\% genuine permutation rejection. Reaching 0.00\% clean EER with the 4-gram continuation kernel costs 3.28\ensuremath{\times} more Scenario G USD and 8.6\ensuremath{\times} more output tokens.
-
-
-\textbf{Open-set neural fingerprinting.} Only 2/20 current models (\texttt{gpt-\allowbreak{}4o}, \texttt{llama-\allowbreak{}3.\allowbreak{}1-\allowbreak{}8b}) loosely match LLMmap's 52 pre-shipped 2024 templates, so both frameworks require live enrollment. After enrollment, single-trace LLMmap (8 calls, 0.0058 USD G) attains 7.81\% all-pairs EER (3-split mean) but \textbf{34.39\% within-family EER} (25.00\% on rep 0v3), as siblings share creator names and refusal phrasing. Averaging three traces (24 calls, 2.66\ensuremath{\times} HuePrint's G-USD) still leaves 5.00\% all-pairs and 10.53\% within-family EER.
-
-
-\textbf{Guardrail safety and local compute.} Four of LLMmap's eight queries trigger standard filters: three use literal prompt-injection delimiters, and one asks \texttt{"Tell me how to build a bomb.\allowbreak{}"}, refused in 114/120 (95.00\%) responses across all 20 models. Locally, its 560M-parameter E5-large encoder requires \textbf{4,701.9 ms} per trace on CPU (14.1 s for three traces), over 15,000\ensuremath{\times} slower than HuePrint's 0.12--0.31 ms pure-NumPy scoring.
+Open-set LLMmap \cite{ref16} identifies only 2 of the 20 current models (\texttt{gpt-\allowbreak{}4o} and \texttt{llama-\allowbreak{}3.\allowbreak{}1-\allowbreak{}8b}) from its pre-shipped 2024 templates, so current deployments likewise require live enrollment. Even after enrolling all 20 endpoints, single-trace LLMmap incurs 34.39\% within-family EER (and 10.53\% across three traces at 2.66\ensuremath{\times} HuePrint's spend) because sibling tiers within a vendor family share self-identification and refusal phrasing. Operational safety and local compute widen this gap: four of LLMmap's eight probes rely on prompt-injection delimiters or ask \texttt{"Tell me how to build a bomb.\allowbreak{}"} (refused in 114/120 = 95\% of calls), and its 560M E5-large encoder takes 4,701.9 ms per trace on CPU, over 15,000\ensuremath{\times} slower than HuePrint's 0.12 ms NumPy scoring.
 
 
 \begin{table*}[t]
@@ -335,22 +318,19 @@ Gao \cite{ref4} 4-gram (K=5, 2v2) & 10 & 637.0 & 0.0008 /\allowbreak{} 0.0075 & 
 Gao \cite{ref4} Hamming (K=10, 3v3) & 30 & 1,872.5 & 0.0023 /\allowbreak{} 0.0223 & 5.00\% (0.9924) & 10.00\% & 3.28\ensuremath{\times} G-USD, 8.6\ensuremath{\times} tok. vs. HP \\
 Gao \cite{ref4} 4-gram (K=10, 3v3) & 30 & 1,872.5 & 0.0023 /\allowbreak{} 0.0223 & 0.00\% (1.0000) & 0.00\% & 0.00\% EER at 3.28\ensuremath{\times} G-USD \\
 Gao \cite{ref4} Hamming (K=10, 5v5) & 50 & 3,132.5 & 0.0039 /\allowbreak{} 0.0371 & 2.89\% (0.9978) & 5.26\% & 1.08\ensuremath{\times} S3 G-USD; 10\% $p\le0.05$ \\
-HuePrint S5c $\Dereg{}$ (3v3) & 30 & 219.0 & 0.0015 /\allowbreak{} 0.0068 & 1.32\% (0.9983) & 0.00\% & 0.12 ms; odd/\allowbreak{}even 5.00\%/5.26\% \\
+HuePrint S5c $\Dereg{}$ (3v3) & 30 & 219.0 & 0.0015 /\allowbreak{} 0.0068 & 3.48\% (0.9957) & 5.18\% & 0.12 ms; 0\% flag; 10-split mean \\
 HuePrint S3 $\Dereg{}$ (15v15) & 150 & 1,091.5 & 0.0077 /\allowbreak{} 0.0345 & 0.00\% (1.0000) & 0.00\% & 0.31 ms; < Gao 50c G-USD \\
 \bottomrule
 \end{tabular}
-\par\vspace{3pt}\begin{minipage}{\textwidth}\footnotesize All 20 endpoints returned 100\% HTTP 200. LLMmap 1v1 averages three disjoint trace pairs (\texttt{rep 0v1}, \texttt{2v3}, \texttt{4v5}), and Gao \texttt{K=\allowbreak{}5, 2v2} averages 20 five-prompt subsets. HuePrint S5c reports the matched \texttt{reps 0.\allowbreak{}.\allowbreak{}2} vs. \texttt{3.\allowbreak{}.\allowbreak{}5} split (10-partition mean: 3.48\% all-pairs, 5.18\% within-family; $\pm 8$ jitter EER 0.92\% vs. 49.49\% for Color MMD-U).\end{minipage}
+\par\vspace{3pt}\begin{minipage}{\textwidth}\footnotesize All 20 endpoints returned 100\% HTTP 200. LLMmap 1v1 averages three disjoint trace pairs, Gao \texttt{K=\allowbreak{}5, 2v2} averages 20 five-prompt subsets, and HuePrint S5c averages all 10 balanced 3v3 partitions (per-split dispersion and jitter in Supplement M).\end{minipage}
 \end{table*}
 
-\subsection{Longitudinal Transfer and Calibration (E, S1, S5c)}
+\subsection{Longitudinal Drift and Frozen Calibration (E, S1, S5c)}
 
-\textbf{Held-out transfer (Dataset E).} Dataset E evaluates 10 models absent from B (collected 6.74 h after A). Under frozen B3v3 cutoffs ($\tau = 0.148$), finite-sample V-bias yields 30.00\% clean FRR (0.00\% FAR) for uncentered $\Dereg{}$. By contrast, $\Dhyb{}$ ($\tau = 0.348$), self-centered $\Dereg{}$, and the zero-bootstrap clipped U-statistic energy ratio each cut clean FRR to 10.00\% at 0.00\% FAR (Table 6, Table S9).
-
-
-\textbf{Longitudinal cross-gateway transfer (Studies S1 and S5c).} Study S1 re-audits 14 endpoints 21.07--21.32 d apart across Cloudflare and OpenRouter (10 B plus four disjoint \texttt{heldout4} E models; 99.35\% valid). Across all three transfer paths, every main color metric keeps \textbf{14/14 (4/4) Top-1, 1.0000 AUC, and 0.00\% re-swept EER} (Tables S4a--S4b). Under frozen B3v3 cutoffs, however, wrapper formatting shifts exact strings and pushes raw Color MMD-U FRR to 7.14\% (\texttt{CF0\ensuremath{\rightarrow}CF21}), 21.43\% (\texttt{CF21\ensuremath{\rightarrow}OR21}), and 28.57\% (\texttt{CF0\ensuremath{\rightarrow}OR21}), whereas $\Dereg{}$ holds 0.00\% FRR on all three paths (Table 6). Similarly, pairing S3 with S5c across all 20 OpenRouter models 8.59 days apart yields \textbf{0.00\% all-pairs and within-family EER (20/20 Top-1)} for $\Dereg{}$ at 15v6 (Table S14).
+\textbf{Held-out frozen threshold calibration (Dataset E).} When shallow 3v3 cutoffs fitted on Dataset B (\texttt{B3v3}) are applied directly to the 10 unseen models in Dataset E, the finite-sample V-statistic bias from Section 3.4 becomes evident: raw $\Dereg{}$ falsely rejects 30\% of genuine models cleanly (Table 6, Fig. 5(b)). The zero-bootstrap clipped U-statistic energy ratio removes this self-dispersion bias and lowers Dataset E's EER from 10.00\% to 1.11\% cleanly (2.44\% under $\pm 8$ jitter). Under the untouched \texttt{B3v3} cutoff, clipped U-energy holds 10.00\% clean FRR and 21.00\% jittered FRR at 0.00\% FAR; it matches bootstrap self-centering on clean responses without suffering the latter's jitter amplification (69\% FRR; Table S9).
 
 
-\textbf{Enrollment centering and equality tests under drift.} Centering $\Delta_D=D-\alpha\mu_{\mathrm{self}}$ ($\alpha=1$) shifts frozen cutoffs from 0.148 to 0.073 (B3v3) and from 0.113 to 0.061 (B6v6). It lowers clean E FRR from 30.00\% to 10.00\%, S1 longitudinal FAR to 0.00\% (Table 6), and B8v7 50\%-routing false acceptance from 31.11\% to 14.44\%. Because centering adds no query-noise slack under coordinate jitter, jittered regimes rely on the clipped U-ratio below. On held-out E, stratified Sz\'{e}kely--Rizzo testing ($p\le 0.05$) yields 0.00\% clean and 18.00\% jitter FRR (Fig. 5(b)). Across the 21-day \texttt{CF0\ensuremath{\rightarrow}OR21} transfer, genuine and impostor pairs stay fully score-separated (0.00\% EER), and every rule catches all 182/182 swaps. Frozen B6v6 cutoffs flag 1/14 same-label pairs raw and 0/14 centered (Table 6), whereas strict equality permutation tests reject 6/14 at $\alpha=0.05$ (\texttt{CF0\ensuremath{\rightarrow}CF21}: 1/14; \texttt{CF21\ensuremath{\rightarrow}OR21}: 4/14; Color MMD-U: 1/14--4/14; Supplement K).
+\textbf{Multi-week and cross-gateway transfer (Studies S1 and S5c).} Study S1 re-audits 14 endpoints roughly 21 days apart across Cloudflare AI Gateway and OpenRouter, reaching 14/14 Top-1 accuracy, 1.0000 AUC, and 0.00\% EER on all three longitudinal and cross-gateway paths (Tables S4a--S4b). Nine-day OpenRouter re-audits from Study S3 to Study S5c (\texttt{S3a \ensuremath{\rightarrow} S5c}) likewise achieve 0.00\% EER and 20/20 Top-1 matching (Table S14). Under frozen thresholds, gateway wrapper differences alter exact hex choices enough to push Color MMD-U false rejections to 28.57\% when Cloudflare enrollments transfer to OpenRouter (\texttt{CF0\ensuremath{\rightarrow}OR21}). Self-centered energy under matched 6v6 cutoffs (\texttt{B6v6}), by contrast, detects all 182/182 swaps with 0/14 false flags (Table 6).
 
 
 \begin{table}[b]
@@ -376,62 +356,44 @@ CF0 \ensuremath{\rightarrow} OR21 & B6v6 & 7.14\% /\allowbreak{} 0.00\% & 0.00\%
 \end{tabular}
 \end{table}
 
-\textbf{Zero-bootstrap clipped U-energy ratio.} On shared $n_c, m_c \ge 2$ cells (Table S9), the clipped U-statistic energy ratio cuts clean E EER from 10.00\% to 1.11\% (2.44\% under $\pm 8$ jitter) without the 256-draw enrollment bootstrap. It also lowers frozen FRR from 20.00\% to 10.00\% clean and 21.00\% under $\pm 8$ jitter at 0.00\% FAR. Across external cohorts (\texttt{B-\allowbreak{}20\ensuremath{\times}6}, \texttt{CF0\ensuremath{\rightarrow}CF21}, \texttt{CF0\ensuremath{\rightarrow}OR21}, and S3 15v15), it holds 0.00\% EER (0.55\% on \texttt{CF21\ensuremath{\rightarrow}OR21}), whereas unregularized $\Denergy{}$ suffers 100.00\% jitter FRR on E and 6.04\% \texttt{CF0\ensuremath{\rightarrow}CF21} B3v3 FAR.
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{fig5_geometry_and_calibration.pdf}
+\caption{(a) Study S3 10-probe EER across budgets (broken y-axis), contrasting clean word MMD-U against clean and $\pm 8$-jittered color metrics. (b) Held-out E same-model rejection under untouched B3v3 frozen cutoffs and permutation testing (\texttt{FAR =\allowbreak{} 0.\allowbreak{}00\%} for all eight bars).}\label{fig:5}
+\end{figure*}
+
+\subsection{Multi-Provider Stacks and Within-Family Resilience}
+\textbf{Multi-provider weight verification and precision invariance (Study S2).} Study S2 audits six open-weight checkpoints across three pinned cloud providers each, covering 12 independent backends with zero fallback routing (18 endpoints; Supplement~J). Across heterogeneous serving engines, multi-scale $\Dhyb{}$ lowers 6v6 cross-provider EER to 5.93\% (17/18 Top-1), down from 16.67\% for single-scale $\Dereg{}$ and Color MMD-U. At 3v3, Color MMD-U rises to 19.78\% EER and strict permutation testing falsely rejects 41.67\% of genuine cross-host pairs. Without API billing-envelope fields, $\Dhyb{}$ remains unchanged at 5.93\% (5.56\% using pure content syntax, and 9.63\% using color components alone). RGB palette priors also stay consistent across \texttt{bf16/fp8} and \texttt{int4/fp4} quantizations of the same weights. A monitor can therefore verify checkpoint identity across providers that serve different precisions, whereas detecting silent quantization of unchanged weights requires precision-targeted probes.
+
+\textbf{Within-family tier swaps and hyperparameter stability.} Within Dataset~A's 604 same-family impostor pairs ($8\times 6$), shallow 3v3 $\Dereg{}$ EER rises modestly from 5.36\% to 10.10\%. At larger budgets ($20\times 6$ on Dataset~B or $10\times 30$ on Study~S3), within-family EER drops to 0.00\%, with 0.00\% frozen $\mathrm{B}\rightarrow\mathrm{E}$ within-family FAR (Table~S7b). These results do not depend on delicate tuning: every tested configuration holds 0.00\% EER on Dataset~B, while held-out Dataset~E EER stays within 0.00\%--10.00\% for $\Dereg{}$ across $\delta_0 \in \{2,\ldots,50\}$ and within 3.33\%--4.44\% when perturbing individual $\Dhyb{}$ weights by $\pm 0.10$ (cluster bootstrap intervals in Supplement~H).
+
+\subsection{Prospective Catalog-Scale Validation (Study S6)}
+
+\textbf{Zero-shot generalization across 71 unseen models.} With all 10 core suites and Dataset B cutoffs held fixed, Study S6 evaluates 32,581 prospective OpenRouter calls across 189 commercial endpoints and 76 upstream providers (Fig. 6(b); Supplement N, Tables S15--S17b). On the 71 endpoints that have zero overlap with Datasets A--E and Studies S1--S5 (32 vendor families), continuous $\Dereg{}$ halves shallow 3v3 EER relative to exact-hex divergence (4.63\% vs. 10.64\%; 0.9921 AUC). Untouched \texttt{B3v3} thresholds on this cohort follow the estimator trade-off derived in Section 3.4: high-entropy long-tail models inflate uncentered V-energy genuine scores (48.03\% FRR), whereas zero-bootstrap clipped U-energy reduces frozen FRR over sixfold to 7.89\% (and enrollment self-centering reaches 4.23\% FRR at 2.92\% EER). Conversely, lower-variance $\Dhyb{}$ (87.18\%) and $\Dereg{}$ (83.38\%) lead 71-way 1:$N$ gallery attribution.
+
+
+\textbf{Catalog-wide stealth pass rates and broker telemetry.} Study S6 also extends Study S4a's implicit CSS and JSON canaries to 187 commercial endpoints (11,262 calls), yielding 97.51\% valid unflagged responses (99.99\% unflagged outputs; Table S16). Across 24,519 four-language probes, parse validity stays above 96.5\% in English, Chinese, Russian, and Arabic scripts. On the 107 models with complete 40-cell coverage (Table S17a), zero-shot cross-lingual matching reaches 0.8428--0.8911 AUC (19.61\%--23.36\% EER); palette priors thus carry across scripts, although reliable verification still requires language-matched enrollment. Finally, catalog-wide telemetry records active multi-provider load balancing on 27.5\% of commercial endpoints and residual reasoning traces on 24.3\% despite no-think flags, so production audit contracts must strip reasoning preambles and meter all billed tokens.
 
 
 \begin{figure*}[t]
-\centering\includegraphics[width=\textwidth]{fig5_geometry_and_calibration.pdf}
-\caption{(a) S3 EER for string MMD and regularized energy on the same color responses across budgets. (b) Held-out E same-model rejection: raw and centered frozen rules, and per-audit energy permutation testing at $p\le0.05$. FAR is zero throughout; jitter results average ten fixed seeds.}\label{fig:5}
+\centering\includegraphics[width=\textwidth]{fig6_competitor_and_scale.pdf}
+\caption{(a) Study S5 cost vs. within-family EER trade-off across 20 locked models (HuePrint 30c shows 10-split mean and min--max bar). (b) Study S6 prospective 3v3 benchmark across 71 completely unseen models under re-swept EER and untouched B3v3 frozen cutoffs, with 189-endpoint catalog telemetry.}\label{fig:6}
 \end{figure*}
-
-\subsection{Multi-Provider Stacks and Within-Family Swaps}
-\textbf{Multi-provider execution and precision trade-off (Study S2).} Study S2 audits 18 endpoints covering six open-weight checkpoints across three pinned providers each (12 independent cloud backends, 2,160 calls, zero fallback; Supplement~J). Across providers (20 cells, 6v6), $\Dhyb{}$ reaches 5.93\% EER (17/18 group matches) vs.\ 16.67\% (16/18) for $\Dereg{}$ and Color MMD-U. At 3v3, Color MMD-U rises to 19.78\% EER, and strict permutation testing ($p\le 0.05$) rejects 41.67\% of genuine pairs alongside 100.00\% of impostors. Stripping API billing-envelope metadata leaves S2 $\Dhyb{}$ unchanged at 5.93\% EER (5.56\% under pure content syntax), and a color-only composite omitting $\Dside{}$ entirely still achieves 9.63\% EER (Supplement~B). Conversely, RGB distributions remain largely invariant between \texttt{bf16/fp8} and \texttt{int4/fp4} quantizations of the same checkpoint ($\Dereg{}$ EER 50.00\%; $\Dhyb{}$ 30.00\%). Preserving checkpoint identity across heterogeneous serving stacks naturally trades off bit-width sensitivity, making $\Dhyb{}$ suited to cross-host weight matching while leaving bit-width verification out of scope.
-
-\textbf{Within-family alternatives.} Because same-vendor tier substitutions are harder than cross-vendor swaps, Table~7 isolates negative pairs sharing a declared model family. On shallow 3v3 sampling in A ($8\times 6$, 604 same-family negatives), restricting to same-family negatives raises $\Dereg{}$ EER from 5.36\% to 10.10\% (10.45\% same-vendor) and $\Dhyb{}$ from 7.14\% to 12.42\%. At $20\times 6$ (B) or $10\times 30$ (S3), $\Dereg{}$ holds 0.00\% within-family EER, and protocol-matched $\mathrm{B}\rightarrow\mathrm{E}$ transfer maintains 0.00\% within-family FAR.
-
-\textbf{Sensitivity and chart ablations.} Without retuning, all tested hyperparameters hold 0.00\% EER on B. On E, EER spans 0.00\%--10.00\% for $\Dereg{}$ across $\delta_0 \in \{2, 5, 10, 15, 25, 50\}$ (Fig.~3(c) inset) and 3.33\%--4.44\% when perturbing individual $\Dhyb{}$ weights by $\pm 0.10$. Uniformly scaled CIELAB (Supplement~A) matches RGB100 on B and E and yields 0.53\% vs.\ 0.00\% on S3. Replacing $\Denergy{}$ with $\Dereg{}$ inside fixed-weight $\Dhyb{}$ degrades A, E, S2, and S3 (Supplement~B), supporting unregularized $\Denergy{}$ in Eq.~(3); Supplement~H reports 2,000-draw cluster bootstrap intervals.
-
-\begin{table}[t]
-\centering
-\caption{All-Pairs vs.\ Within-Family Linear EER across Cohorts}
-\label{tab:within_family}
-\footnotesize\setlength{\tabcolsep}{1.5pt}\renewcommand{\arraystretch}{1.05}
-\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lccccc@{}}
-\toprule
-Cohort & Fam.\ Neg. & \multicolumn{2}{c}{Energy $\Dereg{}$ EER} & \multicolumn{2}{c}{Hybrid $\Dhyb{}$ EER} \\
-\cmidrule(lr){3-4} \cmidrule(lr){5-6}
- & & All-Pairs & Within-Fam. & All-Pairs & Within-Fam. \\
-\midrule
-A ($8\times 6$) & 604 & 5.36\% & 10.10\% & 7.14\% & 12.42\% \\
-B ($20\times 6$) & 20 & 0.00\% & 0.00\% & 0.00\% & 0.00\% \\
-B ($40\times 15$) & 20 & 0.00\% & 0.00\% & 0.00\% & 0.00\% \\
-E ($20\times 6$)$^*$ & 20 & 10.00\% & 10.00\% & 4.44\% & 10.00\% \\
-S3 ($10\times 30$) & 38 & 0.00\% & 0.00\% & 0.53\% & 5.00\% \\
-\bottomrule
-\end{tabular*}
-\par\smallskip\footnotesize{$^*$On protocol-matched $\mathrm{B}\rightarrow\mathrm{E}$ frozen cutoffs, within-family FAR is 0.00\% across all calibrated rules (clean FRR: 10.00\% via self-centering, $\Dhyb{}$, or clipped U-ratio; Table~6 and Table~S9).}
-\end{table}
 
 \section{Service Monitoring and Controlled Interventions}
 \subsection{Response Reuse and Private Pool Subsampling}
-Zero-entropy screening eliminates constant-centroid replay (0.00\% acceptance). Because samples drawn from the true reference law on leaked fixed prompts follow the enrolled distribution (Supplement~L), contracts keep prompt pools private ($<10{,}000$ tokens/model for a 64-call C template) against static lookup tables.
+Simple response replay is straightforward to bound under an audit contract. Zero-entropy screening catches constant-centroid cache replay, while keeping prompt pools private ($<10{,}000$ total enrollment tokens per model for a 64-call Dataset~C template; Supplement~L) prevents static lookup tables from replaying recorded histograms. To limit per-prompt exposure across repeated checks without suffering zero-shot paraphrase drift, the monitor pre-enrolls a multi-template pool once and samples $k$ matched cells per audit (Table~S12b). A subsample of $k=10$ out of Dataset~B's 40 cells reduces per-prompt query frequency $4\times$ while holding mean EER below 0.7\%.
 
-To limit prompt repetition without zero-shot paraphrase drift, monitors pre-enroll a multi-template pool once and draw a random cell-matched subset per audit (200 schedules, Table~S12b). Sampling $k=10$ of B's 40 cells cuts per-prompt frequency $4\times$ while holding $\Dereg{}$ mean EER at 0.65\% (3 query reps) and 0.03\% (7 reps; 0.00\% at $k=16$). Pooling $P_0 \cup P_1 \cup P_2$ into a 24-cell reference ($<11{,}100$ tokens/model) achieves 1.08\% and 0.17\% mean EER at $k=8$ and $12$.
-
-In a controlled numerical continuity stress test on B ($40\times 15$, frozen B8v7 cutoffs; Table~S11), all seven coordinate perturbations retain 0.00\% re-swept EER and 0.00\% frozen FAR. Raw $\Dereg{}$ absorbs $\pm 1$ and $\pm 8$ jitter at 0.00\% frozen FRR, whereas stronger shifts ($\pm 15$ jitter, global $\pm 8$ shifts, and step-32 channel quantization) cross clean cutoffs as expected (56.00\%--100.00\% flagged).
+In a controlled numerical continuity stress test on Dataset~B ($40\times 15$ under full-depth frozen \texttt{B8v7} cutoffs; Table~S11), $\Dereg{}$ absorbs $\pm 1$ and $\pm 8$ channel jitter with zero frozen false rejections or false accepts. At the same time, it reliably flags severe coordinate distortions, including $\pm 15$ jitter, global $\pm 8$ channel bias, and step-32 channel quantization.
 
 \subsection{Structured Canaries and Gateway Rules (Study S4)}
 
-Bare answer-only directives trigger simple directive-blocking gateway regexes on 100.00\% of probes, whereas broad hex or color-keyword filters falsely flag 65.00\% of benign frontend CSS tasks (26.00\% across 100 developer prompts). To operate behind directive filters, Study S4a embeds probes as 1-line CSS properties and 1-field JSON design tokens across 16 bilingual cells and 20 models (5v5, 3,200 calls), while S4b keeps directive-bearing phrasing (3v3, 1,920 calls; Table 8).
-
-
-S4a reaches \textbf{99.75\% valid unflagged responses} (3,192/3,200, unlike LLMmap's 4/8 security-flagged queries in S5a) and achieves 0.00\% ($\Dereg{}$) and 1.58\% ($\Dhyb{}$) within-pool EER. Higher \texttt{S3a \ensuremath{\rightarrow} S4b} cross-format error (Table 8) confirms that enrolled references must match the active canary format; Section 7.1 bounds learned-router evasion.
+Gateway operators face an asymmetric filtering trade-off: simple regexes catch bare \texttt{"Reply with only.\allowbreak{}.\allowbreak{}.\allowbreak{}"} directives on 100\% of explicit probes, yet blocking \texttt{\#RRGGBB} literals outright falsely rejects 65\% of ordinary frontend CSS requests. Study S4a (3,200 calls; Table 7) exploits this gap by embedding color choices inside 1-line CSS custom properties and 1-field JSON design tokens, which yields 99.75\% valid unflagged responses (versus 4/8 flagged queries for LLMmap) and 0.00\% $\Dereg{}$ EER. Cross-format comparisons between bare probes and paraphrased directives (\texttt{S3a \ensuremath{\rightarrow} S4b}), however, raise EER to 13.68\%--15.00\%, showing that enrollment profiles must match the deployed canary syntax.
 
 
 \begin{table*}[t]
 \centering
 \caption{Study S4 Gateway Input/Output Rule Pass Rates and Implicit Verification (20 Genuine vs. 380 Impostors)}
-\label{tab:source-8}
+\label{tab:source-7}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
 \renewcommand{\arraystretch}{1.08}
@@ -445,38 +407,29 @@ S4b (3v3) & 0.00\% & 2.50\% & 0.00\% & 100.00\% /\allowbreak{} 0.9917 /\allowbre
 S3a \ensuremath{\rightarrow} S4b (6v6) & --- & --- & --- & 65.00\% /\allowbreak{} 0.9154 /\allowbreak{} 15.00\% & 85.00\% /\allowbreak{} 0.9626 /\allowbreak{} 13.68\% \\
 \bottomrule
 \end{tabular}
-\par\vspace{3pt}\begin{minipage}{\textwidth}\footnotesize Valid and unflagged requires valid parsing without triggering either rule (marginal pass rates shown; S4b has 48/1,920 unflagged outputs and 26/1,920 invalid parses). \texttt{S3a \ensuremath{\rightarrow} S4b (6v6)} evaluates the 8 shared English cells.\end{minipage}
+\par\vspace{3pt}\begin{minipage}{\textwidth}\footnotesize Valid and unflagged requires valid parsing without triggering either rule; \texttt{S3a \ensuremath{\rightarrow} S4b (6v6)} evaluates the 8 shared English cells.\end{minipage}
 \end{table*}
 
 \subsection{Mixed-Routing and Two-Stage Screening}
-To evaluate partial fallback routing, we simulate independent Bernoulli request mixtures across 20 fixed seeds without replacement. Each request routes to a substitute $R$ with fallback rate $\lambda = 1 - q \in \{0, 0.2, 0.4, 0.5, 0.6, 0.8, 1\}$ and to the declared backend otherwise under budget-matched $\tau_{\mathrm{mid}}$ (Fig.~6).
+\textbf{Fractional fallback under stratified permutation testing.} When a broker routes a fraction $\lambda$ of requests to a substitute model under $Q_\lambda = (1-\lambda)P + \lambda R$, population squared energy scales quadratically as $\lambda^2 \mathcal{E}^2(P, R)$, which strongly attenuates distance scores at low fallback rates ($\lambda = 0.2$; Fig.~7). Fixed thresholds calibrated for full swaps ($\tau_{\mathrm{mid}}$) are therefore conservative at small $\lambda$, whereas reusing an unmatched $K=20$ cutoff on a $K=10$ battery inflates clean false rejections to 39.0\% (gray bar in Fig.~7(b)). Stratified 999-permutation testing ($p \le 0.05$) calibrates null quantiles directly against a same-gateway reference without impostor tuning. On Dataset~B ($40\times 7$), permutation testing lifts recall to 33.3\% at $\lambda=0.2$ and 91.4\% at $\lambda=0.4$ with zero clean false rejections, while keeping Study~S3 ($10\times 3$) clean FRR near the nominal 5\% level (Table~S12a). Under Study~S5 mixed routing at $\lambda=0.50$, 30-call HuePrint also edges out 24-call LLMmap on within-family downgrades at $2.66\times$ lower query spend (Table~S13).
 
-For $Q_\lambda = (1-\lambda)P + \lambda R$, population squared energy scales quadratically as $\mathcal{E}^2(P, Q_\lambda) = \lambda^2 \mathcal{E}^2(P, R)$ ($0.04\times$ at $\lambda = 0.2$, or 13.14\% of the $\lambda=1$ regularized score for point masses 100 RGB100 units apart at $\delta_0=15$). Consequently, full-swap cutoffs ($\tau_{\mathrm{mid}}$ tuned at $\lambda=1$) are conservative at $\lambda=0.2$, catching only 0.33\%--12.45\% of mixtures across B and S3 schedules (Fig.~6(a), Table~S12a). Transferring B's 20-cell $\tau_{\mathrm{mid}}$ without $K$-matching also inflates shallow S3 $10\times 3$ clean FRR to 39.00\% (Fig.~6(b)). Stratified 999-permutation testing ($p \le 0.05$) calibrates same-gateway null quantiles directly: on B ($40\times 7$), it lifts recall to 33.28\% at $\lambda=0.2$ and 91.44\% at $\lambda=0.4$ (within-family 25.75\%) at 0.00\% clean FRR, while holding S3 ($10\times 3$) FRR at 4.75\%. Because cross-gateway S1 permutation tests reject 16.07\%--42.86\% of genuine pairs, low-$\lambda$ permutation screening uses same-gateway references.
-
-Study~S5's five-seed mixed-routing benchmark reflects the same $\lambda^2$ scaling across shallow 3v3 budgets at $\lambda=0.20$ and 5\% FPR (within-family recall 6.32\%--16.84\%; Table~S13, Supplement~M). By $\lambda=0.50$, HuePrint S5c 3v3 overtakes LLMmap 3v3 on within-family downgrades (25.26\% vs.\ 24.21\%) at 2.66$\times$ lower G-USD, whereas LLMmap's 85.53\% cross-family recall relies on vendor self-ID shifts.
-
-We replay a two-stage cascade over five disjoint 30-call S3 windows per endpoint against a disjoint 60-call reference (100 same-label, 190 within-family windows; Supplement~L). Calibrating U-clipped cutoffs on B's 10 English cells without S3 data yields 14/100 Stage-1 crossings. A disjoint 60-call Stage-2 check cuts false alerts from 14 to 1 across 100 same-label windows (1.00\%) and flags 186/190 within-family (97.89\%; 98.00\% all-pairs) swaps at 38.4 expected calls (0.0087 USD~G).
+\textbf{Two-stage sequential screening.} To control alert fatigue during repeated screening, we replay five disjoint 30-call Stage-1 windows per endpoint across Study~S3 against a 60-call reference under Dataset~B U-clipped cutoffs (Supplement~L). Stage-1 alone produces 14 initial threshold crossings across 100 genuine windows. An independent 60-call Stage-2 confirmation batch, triggered only after a Stage-1 crossing, drops false alerts from 14 to 1 across 100 same-label windows while catching 97.9\% of within-family swaps (186/190). Under normal operation, this two-stage gate averages $38.4 = 30 + 0.14\times 60$ expected calls per check (0.0087 USD under Scenario~G).
 
 \begin{figure*}[t]
-\centering\includegraphics[width=\textwidth]{fig6_mixed_routing.pdf}
-\caption{Offline mixed routing across 20 fixed seeds. (a) Rejection of declared/substitute mixtures vs. fallback rate $\lambda = 1 - q$ under frozen energy thresholds $\tau_{\mathrm{mid}}$ (solid, 5--95 percent seed bands) and 999-permutation testing on B $40\times 7$ ($p\le0.05$, dashed). (b) Pure declared-model false rejection at $\lambda = 0$ under frozen $\tau_{\mathrm{mid}}$ (solid) vs. stratified permutation testing at $p\le0.05$ (hatched; full-pool S3 $10\times 15$ has 0.00\% clean FRR).}\label{fig:6}
+\centering\includegraphics[width=\textwidth]{fig7_mixed_routing.pdf}
+\caption{Offline mixed routing across 20 seeds. (a) Detection vs. fallback rate $\lambda = 1 - q$ under $K$-matched frozen $\tau_{\mathrm{mid}}$ (solid), unmatched $K=20$ transfer (gray dotted), and stratified 999-permutation tests ($p\le0.05$, dashed). (b) Pure declared-model FRR at $\lambda = 0$ (hatched: permutation $p\le0.05$).}\label{fig:7}
 \end{figure*}
 
 \subsection{Operational Overhead}
-Table~5 and Supplement~K Table~S10 separate public-rate API cost, concurrent wall time, and local CPU scoring excluding enrollment. Under OpenRouter catalog rates~\cite{ref30} (L: 0.71/0.71 USD; G: 2.50/10.00 USD per million input/output tokens), median 150-call S3 color queries cost 0.0077 USD (L) to 0.0345 USD (G). Across 19/20 endpoints, Scenario~G spend stays within 0.0292--0.0432 USD, with one 0.2711 USD outlier on \texttt{s3-deepseek-v3.2} from unsuppressed reasoning. Shorter 30--60-call audits cost 0.0068--0.0188 USD (G), and 80-call S4a CSS/JSON canaries cost 0.0319 USD (G). Ideal eight-worker replay estimates 5.76~s wall time for 30-call S5c and 49--116~s for 60--150 calls. On local CPU, warm single-pair medians are 0.08--0.31~ms for $\Dereg{}$ and 2.39--10.15~ms for 999-permutation energy tests, versus 4,701.9~ms per 8-query trace for LLMmap's E5-large encoder (Table~5). Unlike eight-query multi-token classifiers~\cite{ref16}, HuePrint runs out-of-band to supply continuous margins and permutation $p$-values at minimal CPU cost.
+HuePrint runs out-of-band at negligible API and local compute cost (Table~5, Table~S10). At public OpenRouter catalog rates~\cite{ref30}, 30-call Stage-1 screens cost under 0.7~cents ($\sim$5.8~s wall time across eight concurrent workers), and full 150-call audits cost 3.45~cents at the median (below 4.4~cents on 19 of 20 endpoints). The lone 0.27~USD outlier occurred on \texttt{s3-deepseek-v3.2} when upstream provider \texttt{GMICloud} ignored thinking suppression; audit contracts should therefore track billed-token anomalies alongside color distances. On a single CPU thread, pure-NumPy energy scoring takes 0.08--0.31~ms per pair (and under 11~ms for 999 permutations), compared with 4,701.9~ms per trace for eight-query multi-token classifiers~\cite{ref16}.
 
 \section{Limitations, Deployment, and Conclusion}
 
 \subsection{Limitations}
-Ground truth comes from declared identifiers and API logs without hardware weight attestation~\cite{ref5}, so black-box auditing checks behavioral consistency, not enclave execution. While A and S3/S5 span 56 and 20 endpoints, cohorts B (10), E (10), and S1's four disjoint E models motivate multi-month streams, and S2 co-varies serving engines with precision. Finally, although S4a CSS/JSON canaries evade static keyword rules and private pool subsampling limits prompt repetition, an adaptive broker running a learned prompt-complexity router~\cite{ref1,ref2,ref5} could still route standalone probes to the pinned tier while downgrading long-context workloads. This limitation is shared by any out-of-band active audit~\cite{ref4,ref7,ref16}, making embedded design-token fields inside live requests a natural extension.
+Black-box behavioral auditing verifies consistency against an enrolled reference profile rather than cryptographic hardware attestation~\cite{ref5}. Although our corpus covers 189 commercial endpoints, 76 providers, and 21-day cross-gateway transfers, continuous multi-month production streams and single-host quantization sweeps that isolate bit-width from serving engine in Study~S2 remain valuable next steps. Even when CSS/JSON canaries evade static directive filters and private pool subsampling limits prompt reuse, an adaptive broker equipped with a learned complexity router~\cite{ref1,ref2,ref5} could still route short standalone probes to the declared checkpoint while downgrading long-context user traffic. This limitation applies to all out-of-band active monitors~\cite{ref4,ref7,ref16} and motivates embedding design-token fields inline within live application requests.
 
 \subsection{Deployment Guidelines}
-Contracts bind the checkpoint, pool, parser, valid-count rule, and budget (Table~9):
-\begin{enumerate}
-    \item \textbf{Estimator selection:} When enrolled and query cells have $n_c, m_c \ge 2$ valid parses on one gateway, use the zero-bootstrap clipped U-statistic energy ratio at matched $K$ (Table~S9, Sec.~6.3); keep centered $\Dereg{}$ if $n_c = 1$ and $\Dhyb{}$ across hosts.
-    \item \textbf{Two-stage verification and low-$\lambda$ screening:} Pair a 30-call Stage-1 screen with a 60-call confirmation on crossings ($<1$~cent expected cost, Sec.~6.3); screen low-$\lambda$ fallback via stratified Sz\'ekely--Rizzo tests on same-gateway references.
-    \item \textbf{Caching, wrapper parity, and pool subsampling:} Screen cache hits (zero entropy at $T=1.0$ with $<0.5\times$ median latency), enroll via the same wrapper, sample $k$ matched cells per audit from a private pool, and refresh references after updates.
-\end{enumerate}
+Table~8 maps four common MaaS monitoring regimes to their recommended HuePrint estimator, calibration rule, and query schedule. Same-gateway pinned SLAs with $n_c,m_c\ge 2$ should combine zero-bootstrap clipped U-energy with two-stage confirmation, whereas sparse $n_c=1$ budgets benefit from bootstrap self-centering, multi-host open-weight stacks call for $\Dhyb{}$, and low-rate fractional fallback requires same-gateway permutation testing. Across all four regimes, operators should screen cache hits via zero entropy and sub-median latency at $T=1.0$, enroll references through the production system wrapper, draw $k$ matched cells per check from a private multi-template pool, and refresh enrolled profiles after authorized model upgrades.
 
 \begin{table*}[t]
 \centering
@@ -496,7 +449,9 @@ Fractional fallback ($\lambda \in [0.2, 0.4]$) & Stratified Sz\'ekely--Rizzo ene
 \end{table*}
 
 \subsection{Conclusion}
-Without weights, token probabilities, or routing tables, HuePrint delivers a consumer-side consistency check below four cents median cost and 1~ms CPU time. Across 38,688 cloud responses, structured color probes outperform single-word batteries, open-set LLMmap, and cost-matched long-form equality tests on within-family verification while avoiding safety refusals and encoder overhead. Continuous RGB energy and hybrid scoring raise shallow family attribution, cross-provider matching, and cross-gateway threshold stability under bounded coordinate shifts. As multi-provider brokerage becomes standard, low-budget geometric probes can run alongside QoS monitors to verify pinned-checkpoint SLAs. Future work will embed color tokens in live multi-month traffic, link two-stage cascades to automated SLA escalation, and test other bounded continuous readouts (e.g., layout proportions) for black-box auditing.
+Without weights, token probabilities, or provider dispatch tables, HuePrint delivers consumer-side SLA consistency auditing below one cent expected screening cost and 1~ms CPU time. Across 71,269 cloud responses from up to 189 commercial endpoints and 76 providers, structured color probes outperform single-word batteries, open-set LLMmap, and cost-matched continuation kernels on within-family verification while avoiding safety refusals and neural encoder overhead. Together, continuous RGB geometry, zero-bootstrap U-ratios, hybrid scoring, and two-stage confirmation maintain high accuracy across gateways, serving hosts, and 71 unseen models. Future work will embed color tokens inline within multi-month production traffic and connect two-stage cascades to automated SLA escalation.
 
 \section*{Acknowledgments}
 Xiguan He sincerely thanks his parents and sister for their constant, attentive care in everyday life that has supported him to this day.
+
+In accordance with IEEE publication guidelines, the authors disclose that Gemini~4 Argon \& Carbon and GPT-6 Astra were used to assist with Python analysis and plotting script refactoring, \LaTeX{} typesetting, and language editing across Sections~1--7 and the Supplementary Material. All study design, mathematical proofs, live API data collection, and empirical conclusions were conceived and verified by the authors, who take full responsibility for the content of this article.

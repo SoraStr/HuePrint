@@ -1,8 +1,8 @@
 {
   "source": "../SUPPLEMENT_EN.md",
-  "sha256": "932a5215053daa0e24163fa05c51068f4e7ef8decba4251d3ba4097411bee02d",
-  "main_source_sha256": "0b44ac7106f4e0921c4e33392d041031258febefc5895aae20d227abc5c2a3f4",
-  "tables": 16,
+  "sha256": "3f4f6d386c629071df0503c4503cc3df9c8a64d250185e975903e40cd6098199",
+  "main_source_sha256": "ca11be32a4cf19919831fb82849488e2a6c93bfeffc9f69af336f81ee9994df5",
+  "tables": 21,
   "references": 11,
   "reference_numbers": [
     4,
@@ -31,7 +31,8 @@
     "J. Precision-Regime Provider Results",
     "K. Reproducing the Offline Analyses",
     "L. Numerical Perturbations and Response-Reuse Analysis",
-    "M. Study S5 Competitor Benchmark Protocol and Detailed Results"
+    "M. Study S5 Competitor Benchmark Protocol and Detailed Results",
+    "N. Study S6 Prospective Large-Catalog Scale Validation"
   ],
   "language": "English with verbatim multilingual probes",
   "source_fonts": [

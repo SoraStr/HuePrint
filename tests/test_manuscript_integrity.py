@@ -147,12 +147,16 @@ class ManuscriptIntegrityTests(unittest.TestCase):
             "TABLE S12b: Private Prompt-Pool Subsampling",
             "TABLE S13: Study S5 Mixed-Routing Detection",
             "TABLE S14: Study S5 Nine-Day Longitudinal OpenRouter Transfer",
+            "TABLE S15: Study S6a 71-Model Disjoint Prospective 3v3 Benchmark",
+            "TABLE S16: Study S6b Large-Scale Implicit CSS/JSON Canary Gateway Rule Pass Rates",
+            "TABLE S17a: Study S6c 107-Model Zero-Shot Cross-Lingual Matching",
+            "TABLE S17b: Study S6d Multi-Provider Load-Balancing and Mandatory Reasoning Telemetry",
         ):
             self.assertIn(supp_needle, en_supp)
         supp_table_nums = re.findall(r"^\*\*TABLE (S\d+[ab]?):", en_supp, flags=re.M)
         self.assertEqual(
             supp_table_nums,
-            ["S1", "S2", "S3", "S4a", "S4b", "S5", "S6", "S7", "S8", "S9", "S10", "S11", "S12a", "S12b", "S13", "S14"],
+            ["S1", "S2", "S3", "S4a", "S4b", "S5", "S6", "S7", "S7b", "S8", "S9", "S10", "S11", "S12a", "S12b", "S13", "S14", "S15", "S16", "S17a", "S17b"],
         )
         self.assertNotIn("reviewer_defense", en_ms)
         self.assertNotIn("reviewer_defense", en_supp)
@@ -177,7 +181,7 @@ class ManuscriptIntegrityTests(unittest.TestCase):
         self.assertNotIn("operational_diagnostics.json", (ROOT / "paper" / "SUPPLEMENT_ZH.md").read_text(encoding="utf-8"))
         self.assertIn("finite-cluster resampling", en_supp)
         self.assertNotIn("52.71%", en_supp)
-        self.assertNotIn("97.32%", en_supp)
+        self.assertNotIn("97.32%", en_supp.split("## N.")[0])
         self.assertIn(r"\section*{Acknowledgments}", en_ms)
         self.assertNotIn("Vicky Li", en_ms)
         self.assertIn("Siqi Li", en_ms)
@@ -239,6 +243,11 @@ class ManuscriptIntegrityTests(unittest.TestCase):
         )
         self.assertEqual(s5_manifest["corpus_jsonl_count"], 3)
         self.assertEqual(len(s5_manifest["files"]), 10)
+        s6_manifest = json.loads(
+            (ROOT / "extensions" / "scale_validation_20261130" / "s6_integrity_manifest.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(s6_manifest["corpus_jsonl_count"], 6)
+        self.assertEqual(len(s6_manifest["files"]), 8)
         repo_jsonls = sorted(
             str(p.relative_to(ROOT))
             for p in ROOT.rglob("*.jsonl")
@@ -247,9 +256,10 @@ class ManuscriptIntegrityTests(unittest.TestCase):
         manifest_jsonls = sorted(
             [k for k in manifest["files"] if k.endswith(".jsonl")]
             + [k for k in s5_manifest["files"] if k.endswith(".jsonl")]
+            + [k for k in s6_manifest["files"] if k.endswith(".jsonl")]
         )
         self.assertEqual(repo_jsonls, manifest_jsonls)
-        self.assertEqual(len(repo_jsonls), 15)
+        self.assertEqual(len(repo_jsonls), 21)
 
         for doc_rel in ("paper/MANUSCRIPT_EN.md", "paper/MANUSCRIPT_ZH.md", "paper/SUPPLEMENT_EN.md", "paper/SUPPLEMENT_ZH.md"):
             text = (ROOT / doc_rel).read_text(encoding="utf-8")
@@ -273,12 +283,21 @@ class ManuscriptIntegrityTests(unittest.TestCase):
         self.assertEqual(zenodo_meta["upload_type"], "publication")
         self.assertEqual(zenodo_meta["publication_type"], "preprint")
         self.assertEqual(zenodo_meta["license"], "cc-by-4.0")
+        self.assertEqual(zenodo_meta["version"], "4.0.0")
+        self.assertIn("10.5281/zenodo.24340930", zenodo_meta["notes"])
+        cff_text = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
+        self.assertIn('version: "4.0.0"', cff_text)
+        self.assertIn('doi: "10.5281/zenodo.24340930"', cff_text)
+        for doc_rel in ("README.md", "README-ZH.md", "paper/MANUSCRIPT_EN.md", "paper/MANUSCRIPT_ZH.md", "paper/SUPPLEMENT_EN.md", "paper/SUPPLEMENT_ZH.md"):
+            self.assertIn("10.5281/zenodo.24340930", (ROOT / doc_rel).read_text(encoding="utf-8"), doc_rel)
         self.assertTrue((ROOT / "CITATION.cff").is_file())
         self.assertTrue((ROOT / "LICENSE").is_file())
 
         zenodo_dir = ROOT / "zenodo_release"
         if zenodo_dir.is_dir():
             z_manifest = json.loads((zenodo_dir / "zenodo_manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(z_manifest["version"], "4.0.0")
+            self.assertEqual(z_manifest["concept_doi"], "10.5281/zenodo.24340930")
             self.assertEqual(z_manifest["pages"]["main_manuscript"], 12)
             self.assertEqual(z_manifest["pages"]["supplementary_material"], 20)
             self.assertEqual(z_manifest["pages"]["combined_preprint"], 32)
@@ -466,6 +485,34 @@ class ManuscriptIntegrityTests(unittest.TestCase):
             rdd["two_stage_sequential_cascade"]["S3_5window_stream_matched_B10_u_clipped"]["two_stage_frr_pct"],
             1.0,
         )
+        rgb_perm = rdd["dataset_a_rgb_permutation_ablation"]
+        self.assertEqual(rgb_perm["n_unique_hex_codes"], 591)
+        self.assertEqual(rgb_perm["true_rgb100"]["energy_reg_eer_pct"], 5.36)
+        self.assertEqual(rgb_perm["true_rgb100"]["loo_family_pct"], 70.0)
+        self.assertEqual(rgb_perm["shuffled_observed_palette_10seeds"]["seeds_worse_than_true_rgb"], 10)
+        self.assertEqual(rgb_perm["shuffled_observed_palette_10seeds"]["energy_reg_eer_pct_mean"], 7.59)
+        self.assertEqual(rgb_perm["shuffled_observed_palette_10seeds"]["loo_family_pct_mean"], 47.0)
+
+    def test_study_s6_prospective_scale_validation_results(self):
+        s6 = json.loads(
+            (ROOT / "extensions" / "scale_validation_20261130" / "results" / "s6_results.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(s6["protected_baseline_files_verified"], 58)
+        self.assertEqual(s6["protected_s5_files_verified"], 10)
+        self.assertEqual(s6["total_unique_calls"], 32581)
+        self.assertEqual(s6["cross_file_duplicates"], 0)
+        s6a = s6["S6a_71model_disjoint_3v3"]
+        self.assertEqual(s6a["n_models"], 71)
+        self.assertEqual(s6a["n_families"], 32)
+        self.assertEqual(s6a["overlap_with_previous_studies_A_to_S5"], [])
+        self.assertEqual(s6a["ten_split_summary"]["energy_reg"]["eer_pct_mean"], 4.63)
+        self.assertEqual(s6a["ten_split_summary"]["u_reg_clipped"]["frozen_B3v3_tau_mid"]["frr_pct_mean"], 7.89)
+        self.assertEqual(s6a["ten_split_summary"]["hybrid"]["top1_pct_mean"], 87.18)
+        self.assertEqual(s6["S6b_stealth_gateway_187m"]["S4a_union_S6_all_187m"]["n_models"], 187)
+        self.assertEqual(s6["S6b_stealth_gateway_187m"]["S4a_union_S6_all_187m"]["rates_pct"]["valid_and_unflagged"], 97.51)
+        self.assertEqual(s6["S6c_cross_lingual_107m"]["n_models_all_40_cells_valid"], 107)
+        self.assertEqual(s6["S6d_ecosystem_telemetry"]["S6_union_all"]["models"], 189)
+        self.assertEqual(s6["S6d_ecosystem_telemetry"]["S6_union_all"]["unique_upstream_providers"], 76)
 
 
 if __name__ == "__main__":

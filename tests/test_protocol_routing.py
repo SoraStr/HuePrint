@@ -154,7 +154,8 @@ class ProtocolRoutingTests(unittest.TestCase):
                     "HuePrint/paper/ieee/biography.tex",
                     "HuePrint/paper/ieee/IEEEtran.cls",
                     "HuePrint/figs/fig3_stability_bounds.pdf",
-                    "HuePrint/figs/fig6_mixed_routing.pdf",
+                    "HuePrint/figs/fig6_competitor_and_scale.pdf",
+                    "HuePrint/figs/fig7_mixed_routing.pdf",
                 ):
                     self.assertIn(req, names)
                 for info in zf.infolist():

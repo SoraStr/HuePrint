@@ -1,16 +1,7 @@
 {
   "baseline": [
     {
-      "metric": "string_mmd_u",
-      "condition": "clean",
-      "eer_pct": [
-        3.488372093023256,
-        0.0,
-        0.2631578947368421,
-        0.0
-      ]
-    },
-    {
+      "dataset": "S3_color",
       "metric": "string_mmd_u",
       "condition": "jitter8",
       "eer_pct": [
@@ -21,6 +12,29 @@
       ]
     },
     {
+      "dataset": "S3_word",
+      "metric": "string_mmd_u",
+      "condition": "clean",
+      "eer_pct": [
+        8.043478260869566,
+        5.0,
+        1.5789473684210527,
+        1.3157894736842104
+      ]
+    },
+    {
+      "dataset": "S3_color",
+      "metric": "string_mmd_u",
+      "condition": "clean",
+      "eer_pct": [
+        3.488372093023256,
+        0.0,
+        0.2631578947368421,
+        0.0
+      ]
+    },
+    {
+      "dataset": "S3_color",
       "metric": "energy_reg",
       "condition": "clean",
       "eer_pct": [
@@ -31,6 +45,7 @@
       ]
     },
     {
+      "dataset": "S3_color",
       "metric": "energy_reg",
       "condition": "jitter8",
       "eer_pct": [
@@ -54,6 +69,13 @@
       "frr_pct": [
         10.0,
         69.0
+      ]
+    },
+    {
+      "variant": "u_clipped",
+      "frr_pct": [
+        10.0,
+        21.0
       ]
     },
     {

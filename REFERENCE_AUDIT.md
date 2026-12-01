@@ -89,25 +89,25 @@ Verified inventory of all 33 bibliography entries (`[1]`–`[30]` in the main ma
 - **Venue**: in *Findings of the Assoc. Computational Linguistics: ACL 2024*, 2024, pp. 11496–11517
 - **Status**: Verified Findings of ACL 2024 (`Section 2.1`).
 
-### [18] Can LLMs generate random numbers? Evaluating LLM sampling in controlled domains
+### [18] Behavioral fingerprints for LLM endpoint stability and identity
+- **Authors**: J. Leshin, M. Shah, I. Timmis, and D. Kang
+- **Venue**: *arXiv preprint arXiv:2603.19022*, Mar. 2026
+- **Status**: Verified arXiv preprint (`Mar. 2026`); cited for neural-embedding summed energy distance and sequential permutation monitoring of LLM endpoints (`Section 2.1`, `Table 1`).
+
+### [19] Token-efficient change detection in LLM APIs
+- **Authors**: T. Chauvin, C. Lalanne, E. Le Merrer, J.-M. Loubes, F. Taïani, and G. Tredan
+- **Venue**: in *Proc. 43rd Int. Conf. Machine Learning (ICML)*, vol. 306 of *PMLR*, 2026, pp. 13247–13277
+- **Status**: Verified ICML 2026 PMLR vol. 306 proceedings (`pp. 13247–13277`, `arXiv:2602.11083`); cited for black-box zero-temperature border-input change detection (`B3IT`; `Section 2.1`, `Table 1`).
+
+### [20] Can LLMs generate random numbers? Evaluating LLM sampling in controlled domains
 - **Authors**: A. K. Hopkins, A. Renda, and M. Carbin
 - **Venue**: in *ICML Workshop on Sampling and Optimization in Discrete Space (SODS)*, 2023
 - **Status**: Verified author order (`A. K. Hopkins, A. Renda, and M. Carbin`); cited for biased LLM sampling priors (`Section 2.1`).
 
-### [19] Heads, tails, and AI fails: LLMs, randomness, and human judgments
+### [21] Heads, tails, and AI fails: LLMs, randomness, and human judgments
 - **Authors**: K. Van Koevering and J. Kleinberg
 - **Venue**: *arXiv preprint arXiv:2406.00092*, Oct. 2026
 - **Status**: Updated to latest arXiv v2 title and date (`Oct. 2026`); cited for biased LLM random-generation priors (`Section 2.1`).
-
-### [20] A comparison of large language model and human performance on random number generation tasks
-- **Authors**: R. M. Harrison
-- **Venue**: *arXiv preprint arXiv:2408.09656*, Aug. 2024
-- **Status**: Verified arXiv preprint; cited for biased LLM random-number generation (`Section 2.1`).
-
-### [21] Deterministic or probabilistic? The psychology of LLMs as random number generators
-- **Authors**: J. Coronado-Blázquez
-- **Venue**: *arXiv preprint arXiv:2502.19965*, Feb. 2025
-- **Status**: Verified arXiv preprint; cited for biased LLM random-number generation (`Section 2.1`).
 
 ### [22] Picking on the same person: Does algorithmic monoculture lead to outcome homogenization?
 - **Authors**: R. Bommasani, K. A. Creel, A. Kumar, D. Jurafsky, and P. Liang
@@ -142,7 +142,7 @@ Verified inventory of all 33 bibliography entries (`[1]`–`[30]` in the main ma
 ### [28] Testing for equal distributions in high dimension
 - **Authors**: G. J. Székely and M. L. Rizzo
 - **Venue**: *InterStat*, no. 5, pp. 1–16, Nov. 2004
-- **Status**: Verified InterStat publication; cited in main manuscript (`Section 3.3`, `Section 3.5`) and supplement (`Supplement G`, `Supplement K`).
+- **Status**: Verified InterStat publication; cited in main manuscript (`Section 3.3`, `Section 3.4`) and supplement (`Supplement G`, `Supplement K`).
 
 ### [29] On the Bures–Wasserstein distance between positive definite matrices
 - **Authors**: R. Bhatia, T. Jain, and Y. Lim

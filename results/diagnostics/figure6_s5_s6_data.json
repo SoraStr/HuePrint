@@ -1,0 +1,17 @@
+{
+  "s5_hueprint_30c_within_family_mean_pct": 5.18,
+  "s6_71m_eer_pct": [
+    10.64,
+    5.89,
+    4.63,
+    4.42,
+    2.92
+  ],
+  "s6_71m_frozen_b3v3_frr_pct": [
+    null,
+    42.54,
+    48.03,
+    7.89,
+    4.23
+  ]
+}

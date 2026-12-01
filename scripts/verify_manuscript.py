@@ -85,13 +85,28 @@ def check_integrity_manifests() -> tuple[int, int]:
         if actual != expected:
             raise AssertionError(f"S5 SHA-256 mismatch for {rel}: {actual} != {expected}")
 
+    s6_manifest_path = ROOT / "extensions" / "scale_validation_20261130" / "s6_integrity_manifest.json"
+    s6_manifest = json.loads(s6_manifest_path.read_text(encoding="utf-8"))
+    s6_files = s6_manifest["files"]
+    if len(s6_files) != 8 or s6_manifest["corpus_jsonl_count"] != 6:
+        raise AssertionError(f"Unexpected S6 manifest counts: {len(s6_files)} files, {s6_manifest['corpus_jsonl_count']} jsonls")
+    for rel, expected in s6_files.items():
+        p = ROOT / rel
+        if not p.is_file():
+            raise FileNotFoundError(f"Missing S6 protected file: {rel}")
+        actual = sha256(p)
+        if actual != expected:
+            raise AssertionError(f"S6 SHA-256 mismatch for {rel}: {actual} != {expected}")
+
     repo_jsonls = sorted(
         str(p.relative_to(ROOT))
         for p in ROOT.rglob("*.jsonl")
         if ".git" not in p.parts
     )
     manifest_jsonls = sorted(
-        [k for k in files if k.endswith(".jsonl")] + [k for k in s5_files if k.endswith(".jsonl")]
+        [k for k in files if k.endswith(".jsonl")]
+        + [k for k in s5_files if k.endswith(".jsonl")]
+        + [k for k in s6_files if k.endswith(".jsonl")]
     )
     if repo_jsonls != manifest_jsonls:
         raise AssertionError(f"Repo JSONL inventory {repo_jsonls} != manifest JSONLs {manifest_jsonls}")
@@ -140,6 +155,7 @@ def check_sync_scripts() -> None:
         [sys.executable, "-B", "paper/sync_benchmark_tables.py", "--check"],
         [sys.executable, "-B", "paper/sync_service_tables.py", "--check"],
         [sys.executable, "-B", "paper/sync_s5_tables.py", "--check"],
+        [sys.executable, "-B", "paper/sync_s6_tables.py", "--check"],
         [sys.executable, "-B", "paper/build_latex.py", "--check"],
     ):
         subprocess.run(cmd, cwd=ROOT, check=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
@@ -212,6 +228,7 @@ def check_pdfs_and_zenodo_bundle() -> dict[str, int]:
             "HuePrint/README-ZH.md",
             "HuePrint/results/integrity_manifest.json",
             "HuePrint/extensions/competitor_benchmark_20261120/s5_integrity_manifest.json",
+            "HuePrint/extensions/scale_validation_20261130/s6_integrity_manifest.json",
             "HuePrint/scripts/operational_diagnostics.py",
             "HuePrint/paper/ieee/main.tex",
             "HuePrint/paper/ieee/body.tex",
@@ -247,10 +264,11 @@ def main() -> None:
         json.dumps(
             {
                 "status": "ok",
-                "corpus_jsonl_files": 15,
+                "corpus_jsonl_files": 21,
                 "integrity_manifest_verified": n_main,
                 "lv_rgb_manifest_verified": n_lv,
                 "s5_manifest_verified": 10,
+                "s6_manifest_verified": 8,
                 "text_files_scanned_clean": n_scanned,
                 "table_and_latex_sync": "verified",
                 "pdf_pages": pages,

@@ -74,19 +74,26 @@ def render_tables(zh=False):
 
 
 def legacy_tables(zh=False):
-    # Retained tables share their original frozen reports; presentation and
-    # S4 filter denominators are regenerated instead of copying old prose.
-    from sync_rgb_tables import tables as original_tables
-    old=original_tables(zh)
+    # Retained Dataset A and Dataset C tables read directly from frozen summary JSON.
+    m_sum=json.loads((ROOT/'data/reproduce_all_rgb_summary.json').read_text())
     sym={'energy_norm':r'$\bar D_{\mathrm E}$','energy_reg':E,'hybrid':H,
          'hex_jsd':r'$D_{\mathrm{hex}}$','voxel_jsd':r'$D_{\mathrm{vox}}$',
          'side_jsd':r'$D_{\mathrm{side}}$'}
-    def symbols(text):
-        for key,val in sym.items():
-            text=text.replace('`'+key+'`',val)
-            text=re.sub(r'(?<![\w{])'+key+r'(?![\w}])',lambda _:val,text)
-        return text
-    result={n:symbols(old[n]) for n in [2,4]}
+    a=m_sum['dataset_A_56models'];legacy=a['with_legacy_reasoning_meta'];fresh=a['fresh_raw_only_no_legacy_meta']
+    a_rows=[]
+    for metric,mode in [('energy_norm',legacy),('energy_reg',legacy),('hybrid',fresh),('hex_jsd',legacy),('voxel_jsd',legacy),('side_jsd',fresh)]:
+        r=mode['roc_raw'][metric];loo=mode['loo_family'][metric]
+        a_rows.append([sym[metric],f"{r['auc_raw']:.4f}",f"{100*r['eer_raw']:.2f}% / {100*r['eer_linear_raw']:.2f}%",
+                       f"{100*mode['roc_cross_sublineage'][metric]['eer_linear_raw']:.2f}%" if 'roc_cross_sublineage' in mode else '—',
+                       f"{100*mode['roc_cross_family'][metric]['eer_linear_raw']:.2f}%" if 'roc_cross_family' in mode else '—',
+                       f"{loo['correct']}/{loo['total']} ({loo['accuracy_pct']:.2f}%)"])
+    c=m_sum['dataset_C_paraphrase_matrix'];c_metrics=['energy_reg','hybrid','voxel_jsd','hex_jsd'];c_rows=[]
+    for key,label in [('P1_self_odd_even','P1 odd/even'),('P2_self_odd_even','P2 odd/even'),('P1','P0 → P1'),('P2','P0 → P2'),('P1_P2_pooled','P0 → P1+P2')]:
+        c_rows.append([label]+[f"{c[key][m]['eer_linear_pct']:.2f}% / {c[key][m]['auc']:.4f}"+(f" ({c[key][m]['top1_checkpoint']})" if 'top1_checkpoint' in c[key][m] else '') for m in c_metrics])
+    result={
+        2:table(['指标' if zh else 'Metric','AUC','离散 / 线性 EER' if zh else 'Discrete / linear EER','跨子谱系线性 EER' if zh else 'Cross-sublineage linear EER','跨家族线性 EER' if zh else 'Cross-family linear EER','LOO 家族归属' if zh else 'LOO family attribution'],a_rows),
+        4:table(['协议；线性 EER / AUC（Top-1）' if zh else 'Protocol; linear EER / AUC (Top-1)']+[sym[m] for m in c_metrics],c_rows),
+    }
     comp=read('comparisons')
     hybrid_eer=[pct(comp['A_fresh'][group]['hybrid']['eer'])
                 for group in ['cross_sublineage','cross_family']]

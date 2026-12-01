@@ -3,8 +3,6 @@
     "empirical_curves": [
       {
         "cohort": "B",
-        "source_field": "energy_score_change",
-        "label": "Energy change (B)",
         "x": [
           0,
           1,
@@ -22,13 +20,10 @@
           0.036080809074254525,
           0.05036792607637478,
           0.06021086818109561
-        ],
-        "linestyle": "-"
+        ]
       },
       {
         "cohort": "E",
-        "source_field": "energy_score_change",
-        "label": "Energy change (E)",
         "x": [
           0,
           1,
@@ -46,42 +41,13 @@
           0.041761587967019245,
           0.05833420964033907,
           0.06979738214120754
-        ],
-        "linestyle": "--"
+        ]
       }
     ],
-    "xlim": [
-      -0.5,
-      15.5
-    ],
-    "ylim": [
-      -0.025,
-      1.05
-    ],
-    "legend_inside_upper_left": true,
-    "legend_labels_clear_of_curves": true,
-    "legend_bounds_data": [
-      -0.2814193541071681,
-      0.7143366438918353,
-      6.758240345198949,
-      0.3046172152373354
-    ],
-    "checked_legend_labels": [
-      "Energy change (B)",
-      "Energy change (E)",
-      "Prop. 2 upper bound"
-    ],
-    "fig3c_legend_and_inset_clear_of_curves": true,
-    "subplot_title_y_pixels": [
-      401.83007031249997,
-      401.83007031249997
-    ],
-    "subplot_titles_aligned": true,
-    "data_source": "results/corpus_stats/analysis.json:jitter.{B,E}",
-    "ordinates_unchanged": true
+    "data_source": "results/corpus_stats/analysis.json:jitter.{B,E}"
   },
   "fig3_files": {
-    ".pdf": "c58748550f82f270a85b3c959892ccabfae9f28439dfb05f7ce5e20cebf64b7f",
-    ".svg": "98050ed30ce15f2d01a2f35308445773fb6ec762bf8d4c4b000ace138abe2c2e"
+    ".pdf": "c98ec585d854ac3eaf69c2d1d2f2953e3321d2bfd07d8953cb379ca570ae555f",
+    ".svg": "6e9d488a92f9fedab9d32171656ed90ccd445a95ad816e54e1d835d92c758382"
   }
 }

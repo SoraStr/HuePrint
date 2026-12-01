@@ -120,7 +120,9 @@ class PerturbationCalibrationTests(unittest.TestCase):
         self.assertRegex(main_tex, r"\\usepackage\{[^}]*\bcite\b[^}]*\}")
         self.assertIn(r"\cite{ref1,ref2,ref3}", body_tex)
         self.assertIn(r"\cite{ref11,ref12,ref13}", body_tex)
-        self.assertIn(r"\cite{ref18,ref19,ref20,ref21}", body_tex)
+        self.assertIn(r"\cite{ref18}", body_tex)
+        self.assertIn(r"\cite{ref19}", body_tex)
+        self.assertIn(r"\cite{ref20,ref21}", body_tex)
 
     def test_supplement_gap_free_references_and_arabic_ltr_isolation(self):
         supp_refs = (ROOT / "paper" / "supplement" / "references.tex").read_text(encoding="utf-8")

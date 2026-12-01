@@ -9,6 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 S5_JSON = ROOT / "extensions" / "competitor_benchmark_20261120" / "results" / "s5_results.json"
+OP_JSON = ROOT / "results" / "diagnostics" / "operational_diagnostics.json"
 S3_OVERHEAD = ROOT / "results" / "service_audit" / "overhead.json"
 BASE_JSON = ROOT / "results" / "benchmark" / "baseline_results.json"
 EXACT_MMD_JSON = ROOT / "results" / "diagnostics" / "exact_mmd_baselines.json"
@@ -48,9 +49,8 @@ def render_tables(zh: bool = False) -> dict[str, str]:
     b_ov30 = b["overhead"]["K10_3v3_30calls"]
     b_ov50 = b["overhead"]["K10_5v5_50calls"]
 
-    c_e_fh = c["verification_3v3_30calls"]["first_vs_second_half"]["energy_reg"]
-    c_e_oe = c["verification_3v3_30calls"]["odd_vs_even"]["energy_reg"]
     c_ov = c["overhead"]["3v3_30calls"]
+    op_s5 = json.loads(OP_JSON.read_text(encoding="utf-8"))["study_s5c_all_balanced_3v3_splits"]["summary"]
 
     cpu_llmmap_s = a["cpu_scoring_median_ms"] / 1000.0
     cpu_gao_ms = b["cpu_single_pair_median_ms"]
@@ -128,9 +128,9 @@ def render_tables(zh: bool = False) -> dict[str, str]:
             30,
             f"{c_ov['output_tokens_median']:,.1f}",
             usd_pair(c_ov),
-            f"{c_e_fh['eer_pct']:.2f}% ({c_e_fh['auc']:.4f})",
-            f"{c_e_fh['within_family_eer_pct']:.2f}%",
-            f"0.12 ms; odd/even {c_e_oe['eer_pct']:.2f}%/{c_e_oe['within_family_eer_pct']:.2f}%",
+            f"{op_s5['energy_reg_all_eer_pct']['mean']:.2f}% ({op_s5['energy_reg_all_auc']['mean']:.4f})",
+            f"{op_s5['energy_reg_within_fam_eer_pct']['mean']:.2f}%",
+            "0.12 ms; 0% flag; 10-split mean",
         ],
         [
             r"HuePrint S3 $\tilde D_{\mathrm{E-reg}}$ (15v15)",

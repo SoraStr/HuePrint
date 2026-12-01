@@ -1,6 +1,6 @@
 # Supplementary Material for "Talk Is Cheap, Show Me Your Colors: Low-Budget Consistency Auditing for Aggregated LLM Services"
 
-This supplement provides the color-chart sensitivity analysis, fixed-weight regularization and side-channel decontamination ablations, endpoint labels, verbatim probe batteries, stability proofs, and extended validation tables. All analyses use the same 15 frozen corpus logs (12 baseline plus 3 Study S5 logs; 38,688 cloud responses) as the main manuscript. Citations [4], [16], and [25]–[30] retain their main-manuscript numbers, and [31]–[33] are supplement-only references.
+This supplement provides the color-chart sensitivity analysis, fixed-weight regularization and side-channel decontamination ablations, endpoint labels, verbatim probe batteries, stability proofs, and extended validation tables. All analyses run offline over the 21 SHA-256-locked corpus JSONL logs (12 baseline + 3 Study S5 logs totaling 38,688 core calls, plus 6 Study S6 logs totaling 32,581 prospective catalog calls; 71,269 cloud responses overall) matching the main manuscript. Citations [4], [16], and [25]–[30] retain their main-manuscript numbers, and [31]–[33] are supplement-only references.
 
 ## A. Color Charts and Sensitivity
 
@@ -56,13 +56,9 @@ Here $D_{\mathrm{hyb-reg}} = 0.35 D_{\mathrm{vox}} + 0.25 D_{\mathrm{hex}} + 0.2
 
 D contains word responses, so color energy and color hybrids are undefined there. Leave-one-out family attribution over multi-member-family endpoints (50 of 56 in A and 9 of 10 in E, excluding singleton-family models) also differs from binary verification. Regularizing energy ($\bar D_{\mathrm E} \to \tilde D_{\mathrm{E-reg}}$) raises accuracy from 31/50 to 35/50 on A (both hybrids score 36/50) and from 2/9 to 6/9 on E (both hybrids score 7/9).
 
-**Syntax and reasoning-envelope decontamination.** In $D_{\mathrm{side}}$, hex letter-case tags assign `numeric_only` when a valid `#RRGGBB` literal contains only digits `0`–`9` ($10^6/16^6 \approx 5.96\%$ of the RGB cube). Reasoning-length bins read `usage.reasoning_tokens` from the API billing envelope when present before falling back to visible reasoning character counts.
+**RGB coordinate-permutation control on Dataset A.** To separate true semantic RGB proximity from generic continuous smoothing over arbitrary coordinates, we randomly permute the RGB100 coordinates assigned to Dataset A's 591 unique parsed `#RRGGBB` literals across 10 fixed seeds (`20261201`–`20261210`). Every bijection preserves per-endpoint parse validity, exact hex multiplicities, and $D_{\mathrm{hex}}$'s 10.71% linear EER. Shuffling palette coordinates degrades $\tilde D_{\mathrm{E-reg}}$ on all 10 seeds from 5.36% EER (0.9872 AUC) to $7.59\%\pm 0.60\%$ EER (range 7.14%–8.83%, mean 0.9773 AUC; $\bar D_{\mathrm E}$ shifts from 4.77% to $8.57\%\pm 1.28\%$), while leave-one-out 1-NN family attribution drops from 35/50 (70.00%) to a mean of 23.5/50 (47.00%), approaching exact string MMD (42.00%).
 
-**1) Envelope stripping.** Dropping API reasoning fields (`content_only_no_envelope`: `explicit_reasoning` and `usage.reasoning_tokens`) lowers genuine mean $D_{\mathrm{side}}$ on cross-gateway S1 (`CF0 → OR21`, where OpenRouter returns `reasoning_tokens` and Cloudflare omits them) from 0.1118 to 0.0161. On Study S2 across 12 pinned hosts, 6v6 $D_{\mathrm{hyb}}$ EER stays unchanged at 5.93% (0.9864 AUC, 17/18 Top-1; 3v3: 12.59%), while S4a (5v5) $D_{\mathrm{hyb}}$ EER shifts from 1.58% to 2.89% ($\tilde D_{\mathrm{E-reg}}$ stays 0.00%).
-
-**2) Pure content syntax.** Additionally merging `numeric_only` into `upper` (`pure_content_syntax`) gives 5.56% 6v6 $D_{\mathrm{hyb}}$ EER on Study S2 (0.9864 AUC, 17/18 Top-1; 3v3: 12.96%), 2.63% on S4a ($\tilde D_{\mathrm{E-reg}}$ stays 0.00%), and 0.0064 genuine mean $D_{\mathrm{side}}$ on S1 (`CF0 → OR21`). Standalone $D_{\mathrm{side}}$ AUC/EER drops from 0.7804/30.32% to 0.6557/36.76% on Dataset A and from 0.9722/10.00% to 0.6933/36.00% on Dataset B ($40\times 15$).
-
-**3) Color-only composite.** Omitting $D_{\mathrm{side}}$ completely (`color_composite_no_side`, renormalizing the three color weights to $(0.35, 0.25, 0.25)/0.85$) still reaches 9.63% 6v6 EER on Study S2 (0.9749 AUC, 17/18 Top-1; 3v3: 14.44%), outperforming single-scale $\tilde D_{\mathrm{E-reg}}$ and Color MMD-U (both 16.67%).
+**Syntax and reasoning-envelope decontamination.** In $D_{\mathrm{side}}$, hex letter-case tags assign `numeric_only` when a valid `#RRGGBB` literal contains only digits `0`–`9`, and reasoning-length bins read `usage.reasoning_tokens` when present before falling back to visible reasoning character counts. Stripping API reasoning fields (`content_only_no_envelope`) lowers genuine mean $D_{\mathrm{side}}$ on cross-gateway S1 (`CF0 → OR21`) from 0.1118 to 0.0161 while leaving Study S2 6v6 $D_{\mathrm{hyb}}$ EER unchanged at 5.93% (0.9864 AUC, 17/18 Top-1). Merging `numeric_only` into `upper` (`pure_content_syntax`) further lowers S2 6v6 $D_{\mathrm{hyb}}$ EER to 5.56% (S1 `CF0 → OR21` genuine mean $D_{\mathrm{side}}$: 0.0064), and omitting $D_{\mathrm{side}}$ entirely (`color_composite_no_side`) still reaches 9.63% 6v6 EER on S2 (17/18 Top-1), outperforming single-scale $\tilde D_{\mathrm{E-reg}}$ and Color MMD-U (both 16.67%).
 
 <!-- SUPPLEMENT_INVENTORY -->
 
@@ -440,7 +436,7 @@ where $50$ has RGB100 length units; on Dataset B and Dataset C's four-sample $P_
 | CF0 → OR21 | $D_{\mathrm{side}}$ | 10/14 | 0.7392 | 28.57% | 0.1118 / 0.1771 | — |
 <!-- /RGB_TABLE_6 -->
 
-**Table note:** Main-manuscript Section 5.3 summarizes Table S4a, and main-manuscript Table 6 details frozen B3v3 and B6v6 $\tilde D_{\mathrm{E-reg}}$ transfer rates. Table S4b adds non-duplicate $D_{\mathrm{hex}}$ and exact rational Color MMD-U scores across all three 14-endpoint paths. Both reach 14/14 Top-1, 1.0000 AUC, and 0.00% re-swept EER, yet frozen B3v3 Color MMD-U incurs 7.14%, 21.43%, and 28.57% FRR (0.00% FAR) under gateway wrapper shifts vs. 0.00% FRR throughout for $\tilde D_{\mathrm{E-reg}}$ and $D_{\mathrm{hyb}}$. `CF0` pools B's 10 development models (1,200 rows shared with B calibration) and four held-out E models (`heldout4`).
+**Table note:** Table S4b adds non-duplicate $D_{\mathrm{hex}}$ and exact rational Color MMD-U scores across all three 14-endpoint paths (`CF0` pools B's 10 development models and four held-out E models, `heldout4`).
 
 **TABLE S5: Regularized-Energy ($\tilde D_{\mathrm{E-reg}}$) Model-Cluster Bootstrap Intervals**
 
@@ -455,7 +451,7 @@ where $50$ has RGB100 length units; on Dataset B and Dataset C's four-sample $P_
 | S1 OR21 heldout4 | 4 | 1.0000 [1.0000, 1.0000] | 0.00% [0.00%, 0.00%] |
 <!-- /RGB_TABLE_3 -->
 
-**Table note:** Intervals resample model clusters with replacement (2,000 draws, seed 20261111) for $\tilde D_{\mathrm{E-reg}}$ (`C P2` corresponds to the `P2 odd/even` $\tilde D_{\mathrm{E-reg}}$ entry in Table S6). For each Models = 4 cohort, 27 single-identity draws were excluded from 2,000 bootstrap draws, leaving 1,973. Zero-width intervals at Models = 4 reflect finite-cluster resampling over the four observed endpoints (evaluated across 52 directed impostor pairs in Table S4a) rather than population-wide error bounds.
+**Table note:** Intervals resample model clusters with replacement (2,000 draws, seed 20261111; excluding 27 single-identity draws at Models = 4); zero-width intervals at Models = 4 reflect finite-cluster resampling over the four observed endpoints rather than population-wide error bounds.
 
 
 
@@ -496,11 +492,23 @@ Study S2 audits six open-weight checkpoints across three pinned providers each, 
 
 **Table note:** Pairs counts unordered same-checkpoint pairs; 1-NN (queries) evaluates unique endpoints participating in each regime (summing to 28 across the 18 endpoints because an endpoint can belong to two regimes across its two partner backends). The moderate regime contains only 2 pairs (3 queries), so its estimates are descriptive.
 
+**TABLE S7b: All-Pairs vs. Within-Family Linear EER Across Core Cohorts**
+
+<!-- AUDIT_TABLE_family -->
+| Cohort | Fam. negatives | Energy $\tilde D_{\mathrm{E-reg}}$: all-pairs EER | Energy: within-family EER | Hybrid $D_{\mathrm{hyb}}$: all-pairs EER | Hybrid: within-family EER |
+| --- | --- | --- | --- | --- | --- |
+| A ($8\times6$) | 604 | 5.36% | 10.10% | 7.14% | 12.42% |
+| B ($20\times6$) | 20 | 0.00% | 0.00% | 0.00% | 0.00% |
+| B ($40\times15$) | 20 | 0.00% | 0.00% | 0.00% | 0.00% |
+| E ($20\times6$)$^*$ | 20 | 10.00% | 10.00% | 4.44% | 10.00% |
+| S3 ($10\times30$) | 38 | 0.00% | 0.00% | 0.53% | 5.00% |
+<!-- /AUDIT_TABLE_family -->
+
+**Table note:** $^*$Under protocol-matched $\mathrm{B}\rightarrow\mathrm{E}$ frozen cutoffs, within-family FAR is 0.00% across all calibrated rules (clean FRR: 10.00% via self-centering, $D_{\mathrm{hyb}}$, or clipped U-ratio; main-manuscript Table 6 and Table S9).
+
 ## K. Reproducing the Offline Analyses
 
-**Corpus and deterministic offline verification.** Core baseline analyses read the 12 active corpus JSONL logs supporting Datasets A–E and Studies S1–S4 (34,528 deduplicated cloud responses), while Study S5 adds three read-only JSONL logs (4,160 deduplicated cloud responses; 38,688 total across 15 JSONL logs). All offline scripts execute deterministically in single-threaded NumPy without network or API-client dependencies, and SHA-256 manifests verify all 58 baseline files, 23 live-validation artifacts, and 10 Study S5 files before and after execution.
-
-**Complete Study S3 matched-budget matrix.** Table S8 archives the full 16-row Study S3 sweep ($N \in \{6, 10, 20, 30\}$, $K \in \{1, 2, 4, 6, 8, 10\}$) summarized in main-manuscript Table 4 and Fig. 5(a).
+**Corpus and deterministic offline verification.** Core baseline analyses read the 12 active corpus JSONL logs supporting Datasets A–E and Studies S1–S4 (34,528 deduplicated responses), Study S5 adds three read-only JSONL logs (4,160 responses; 38,688 core calls), and Study S6 adds six read-only JSONL logs (32,581 responses; 71,269 total across 21 JSONL logs). All offline scripts execute deterministically in single-threaded NumPy without network dependencies, verifying SHA-256 manifests before and after execution; code, manifests, and all 21 frozen logs are archived at https://doi.org/10.5281/zenodo.24340930 (https://github.com/SoraStr/HuePrint). Table S8 archives the full 16-row Study S3 sweep summarized in main-manuscript Table 4 and Fig. 5(a).
 
 **TABLE S8: Complete Study S3 Matched-Budget Raw-Statistic Linear EER; Final Column Averages Ten RGB Jitter Seeds**
 
@@ -524,17 +532,9 @@ Study S2 audits six open-weight checkpoints across three pinned providers each, 
 | 30 | Word JSD | 22.99% | 12.52% | 7.76% | 6.06% | 5.04% | 5.00% | — |
 <!-- /BENCH_TABLE_baseline -->
 
-**Protocol, matched-concept, and sub-provider forensics.** Across the 12 baseline logs, Datasets A–C omit explicit temperature (`temperature_sent=null`). D, E, and `S1_CF21` pass `temperature=1.0` only on direct Workers AI calls (1–2 targets), while `S1_OR21`, S2, S3, and S4 pass `temperature=1.0` uniformly. Pooling all $K=20$ bilingual cells (60 calls/side) on B-20×6 and D yields 0.00% linear EER for Color MMD-U, $\tilde D_{\mathrm{E-reg}}$, $D_{\mathrm{hex}}$, and Word MMD-U vs. 1.11% for canonical Word JSD. On S3's raw logs, a post-hoc exact-rational raw-string MMD-U check restricted to the two matched English color-concept tasks (`hex_random`, `hex_favorite` vs. `brk_rand_color`, `brk_fav_color` across 20 endpoints; 20 genuine vs. 380 directed impostor pairs, odd/even split, empty/invalid outputs retained) yields linear EER of 17.92% (color, 0.9156 AUC) vs. 20.21% (word, 0.8349 AUC) at 3v3 (first 6 draws), and 5.26% (0.9909 AUC) vs. 5.00% (0.9784 AUC) at 15v15 (all 30 draws).
+**Protocol settings, matched-concept check, and broker forensics.** Across the 12 baseline logs, Datasets A–C omit explicit temperature (`temperature_sent=null`), D, E, and `S1_CF21` pass `temperature=1.0` on direct Workers AI calls, and `S1_OR21`, S2–S6 pass `temperature=1.0` uniformly. Pooling all $K=20$ bilingual cells (60 calls/side) on B-20×6 and D yields 0.00% linear EER for Color MMD-U, $\tilde D_{\mathrm{E-reg}}$, $D_{\mathrm{hex}}$, and Word MMD-U vs. 1.11% for canonical Word JSD; restricted to the two matched English color-concept tasks on S3 (`hex_random`, `hex_favorite` vs. `brk_rand_color`, `brk_fav_color`), raw-string MMD-U gives 17.92% (color) vs. 20.21% (word) EER at 3v3 and 5.26% vs. 5.00% at 15v15. In S1, separating the nine unmodified standard endpoints from the five reasoning endpoints (`reasoning.effort="low"` on `OR21`) keeps 0.00% re-swept EER on both subgroups across all three paths (Székely–Rizzo $p\le 0.05$ genuine rejection reaches 4/9 and 2/5 on `CF0 → OR21`). Under default OpenRouter routing in S3, odd/even sub-provider TV across the 7/20 load-balanced endpoints averages 0.0419 (max 0.1200 on `s3-mistral-small-3.2`), while `s3-nemotron-3.5-light` accounted for all 3/12,000 `finish_reason="length"` responses at `output_tokens=64`.
 
-**Study S1 reasoning-parameter subgroup check.** In S1, `OR21` passes `reasoning.effort="low"` on five reasoning endpoints (`gw-gemini-3.8-flash`, `gw-gemini-4-argon`, `gw-gpt-5.5`, `gw-gpt-6-astra`, `gw-gpt-6-luna` paired with `or-*`), while Cloudflare returns `-sd` on `cf-llama-3.3-70b-fp8-fast`. Separating the nine unmodified standard endpoints from those five gives Székely–Rizzo genuine rejection rates ($p \le 0.05$) of 1/9 (11.11%) vs. 0/5 (0.00%) on `CF0 → CF21`, 2/9 (22.22%) vs. 2/5 (40.00%) on `CF21 → OR21`, and 4/9 (44.44%) vs. 2/5 (40.00%) on `CF0 → OR21`. Both $\tilde D_{\mathrm{E-reg}}$ and $D_{\mathrm{hyb}}$ keep 0.00% re-swept EER across both subgroups and all three paths. Under frozen B3v3 raw $\tilde D_{\mathrm{E-reg}}$ ($\tau \approx 0.14802$), the nine standard endpoints keep 0.00% FRR throughout and 0.00% FAR on `CF21 → OR21` and `CF0 → OR21`, with 1/72 (1.39%) FAR on `CF0 → CF21` (`gw-gpt-4.1 → gw-gpt-4o`, score 0.13359; the same pair counted against the 52-pair `heldout4` open-set denominator in main-manuscript Section 5.3).
-
-**OpenRouter sub-provider load balancing.** Under default routing, OpenRouter load-balances 7/20 endpoints in S3, 6/20 in S4a, 5/20 in S4b, and 5/14 in `S1_OR21`, versus 0/18 in pinned S2. On S3, odd/even split sub-provider TV averages 0.0419 (max 0.1200 on `s3-mistral-small-3.2`).
-
-**Reasoning-suppression outlier and length limits.** On `s3-deepseek-v3.2`, sub-provider `GMICloud` (158/300 calls) emitted 40–907 output tokens (median 132), versus 3–8 on `DeepInfra` (137), `AtlasCloud` (4), and `DigitalOcean` (1). That split raised Scenario G query spend to 0.2711 USD versus 0.0292–0.0432 USD across the other 19 endpoints (90th percentile 0.0422 USD; main-manuscript Sections 4 and 6.4). Separately, `s3-nemotron-3.5-light` accounted for all 3/12,000 `finish_reason="length"` responses at `output_tokens=64` (15/12,000 non-valid parses overall).
-
-**Calibration scope and randomization seeds.** Same-family negatives share the versioned family mapping across distinct declared labels; A shares 480 rows with B, and B's own frozen errors are resubstitution. Mixed routing uses twenty seeds (2026111300–2026111319) over $q \in \{0, 0.2, 0.4, 0.5, 0.6, 0.8, 1\}$ ($\lambda = 1 - q$) without replacement, so 5th–95th bands reflect pool resampling rather than independent deployment uncertainty. Tabular RGB jitter uses seeds 20261021–20261030, and Fig. 3's radius sweep uses 20261111 through 20261120. Paired V/U evaluation requires $n_c, m_c \ge 2$ ($n_c, m_c \ge 1$ in main-manuscript Table 6), while enrollment centering (main-manuscript Section 3.4) uses 256 bootstrap draws per cell and fits $\alpha$ only on B.
-
-**Finite-sample V/U energy across external cohorts.** Table S9 details the matched V- vs. U-statistic comparison on held-out E, including the unnormalized U numerator $\widehat{\mathcal E}_U^2$ and signed ratio $\widehat{\mathcal E}_U^2/(2d_{UV}+2\delta_0)$ alongside the clipped ratio. Across external $n_c, m_c \ge 2$ cohorts, signed and clipped U-statistic energy ratios match $\tilde D_{\mathrm{E-reg}}$ at 0.00% linear EER on `B-20×6`, `S1 CF0 → CF21`, `S1 CF0 → OR21`, and `S3 15v15`. On `CF21 → OR21`, signed/clipped EER is 0.00%/0.55%, and signed frozen FRR drops from 21.43% under B3v3 to 0.00% under B6v6. On Dataset A, S5c (`0..2` vs. `3..5`), and S2 (6v6), signed/clipped EER is 4.87%/6.36%, 4.74%/2.63%, and 20.00%/16.67%, respectively.
+**Calibration seeds and finite-sample V/U energy.** Mixed routing uses twenty seeds (2026111300–2026111319) without replacement, tabular RGB jitter uses seeds 20261021–20261030, and Fig. 3's radius sweep uses 20261111 through 20261120. Across external $n_c, m_c \ge 2$ cohorts, signed and clipped U-statistic ratios match $\tilde D_{\mathrm{E-reg}}$ at 0.00% EER on `B-20×6`, `S1 CF0 → CF21`, `S1 CF0 → OR21`, and `S3 15v15` (and 4.87%/6.36% on A, 4.74%/2.63% on S5c `0..2` vs. `3..5`). At shallow depth, if a reference cell collapses to a point mass ($d_{VV}=0$) and a query of size $n\ge 2$ contains $n-1$ matches plus one outlier at distance $d>0$, $2d_{UV}=\frac{n}{n-1}d_{UU}=2d/n$ yields $\widehat{\mathcal E}_U^2=0$ identically (whereas $\widehat{\mathcal E}_V^2=2d/n^2>0$), motivating Stage-2 confirmation ($n\ge 6$) alongside U-clipped screening while retaining lower-variance $\tilde D_{\mathrm{E-reg}}$ or $D_{\mathrm{hyb}}$ for 1:$N$ attribution (Table S9).
 
 **TABLE S9: Matched V/U Comparison on E; FAR Is Zero Throughout**
 
@@ -606,13 +606,9 @@ Table S11 evaluates synthetic in-memory RGB perturbations on B ($40\times 15$) u
 | S1 CF0→OR21 $20\times 3$ (60) | All distinct | 29.95% (24.97%–37.99%) | 11.07% | 19.53% (12.06%–25.93%) | 16.07% |
 | S1 CF21→OR21 $20\times 3$ (60) | All distinct | 26.37% (21.95%–33.52%) | 18.57% | 15.22% (9.18%–22.64%) | 13.93% |
 
-**Table note:** Columns at $\lambda = 0.2$ ($q = 0.8$) average equally across directed substitute pairs, while `Clean FRR` ($\lambda = 0$) averages once per unique eligible reference endpoint. For `S3 10×7` same-family, unique-reference clean FRR is 1.58% across 19 multi-member-family references versus 1.05% when weighted by same-family pair multiplicity as in main-manuscript Fig. 6(a).
+**Table note:** Columns at $\lambda = 0.2$ ($q = 0.8$) average equally across directed substitute pairs, while `Clean FRR` ($\lambda = 0$) averages once per unique eligible reference endpoint (`All distinct` series plotted in main-manuscript Fig. 7). For `S3 10×7` same-family, unique-reference clean FRR is 1.58% across 19 multi-member-family references versus 1.05% when weighted by same-family pair multiplicity.
 
-**Private prompt-pool subsampling.** Table S12b summarizes the two operational controls in main-manuscript Sections 6.1 and 6.3 (seed 20261120). Pre-enrolling a larger private pool once and drawing a random cell-matched subset of $k$ cells per audit reduces repeated-prompt exposure without crossing template boundaries. On Dataset B (40 enrolled cells, 8 enrollment reps, 200 random schedules), sweeping $k \in \{8, 10, 16, 20\}$ yields $\tilde D_{\mathrm{E-reg}}$ mean EER from 1.67% down to 0.02% at 3 query reps (0.23% to 0.00% at 7 reps; Table S12b lists $k=10, 16$). Pooling Dataset C's three templates $P_0 \cup P_1 \cup P_2$ into a 24-cell reference (96 enrollment calls; 9,335.5 median and 11,004 max tokens/model) yields 2.27% mean $\tilde D_{\mathrm{E-reg}}$ EER at $k=6$ (1.84% for $D_{\mathrm{hyb}}$), falling to 1.08% and 0.17% at $k=8$ and $12$.
-
-**Study S3 five-window two-stage cascade.** On Study S3's 30-rep log (reps 1–30), each endpoint enrolls on six odd reps (`{1,3,5,7,9,11}`, 60 calls matching B6v6). We replay five disjoint 3-rep Stage-1 windows across the 15 even reps (`{2,4,6}` through `{26,28,30}`, 30 calls each: 100 same-label, 190 within-family, 1,900 all-pairs windows) and reserve a disjoint 6-rep Stage-2 confirmation pool on odd reps `{13,15,17,19,21,23}` (60 calls; reps `25,27,29` unused). That confirmation pool never overlaps enrollment or Stage-1 windows, though repeated Stage-1 crossings on the same endpoint share that confirmation pool in offline replay. Under protocol-matched B10 U-clipped cutoffs ($\tau_{\mathrm{mid}} = 0.05994$ Stage-1, $0.06153$ Stage-2), Stage-2 confirmation cuts same-label false alerts from 14/100 to 1/100 (1.00%) while flagging 186/190 within-family (97.89%; 98.00% all-pairs) swaps at 38.40 expected calls (Table S12b). Crossings cluster by endpoint: 12/20 endpoints record zero crossings across all five windows, three account for 9/14 crossings, and the sole Stage-2 false alert occurs on an endpoint with one crossing—cutting per-window false alerts $14\times$ below Stage-1 screening and $5\times$ below nominal $\alpha=0.05$ equality testing.
-
-**Study S1 cross-gateway two-stage check.** On S1 (`CF21 → OR21`), a 60-call Stage-1 screen (3 reps/cell) followed on crossings by 60 extra calls to form a 120-call Stage-2 check (`B3v3`/`B6v6` cutoffs) achieves 0.00% two-stage FRR (0/14) and 100.00% TPR (182/182) at 60.00 expected genuine calls (Table S12b). On `CF0 → OR21`, the same schedule yields 7.14% FRR (1/14) and 100.00% TPR at 64.29 expected calls ($60 + \frac{1}{14}\times 60$).
+**Private pool subsampling and two-stage cascades (Table S12b).** On Dataset B (40 enrolled cells, 8 reps, 200 random schedules, seed 20261120), drawing $k \in \{8, 10, 16, 20\}$ matched cells yields $\tilde D_{\mathrm{E-reg}}$ mean EER from 1.67% down to 0.02% at 3 query reps (0.23% to 0.00% at 7 reps). On Study S3 (reps 1–30), each endpoint enrolls on odd reps `{1,3,5,7,9,11}` (60 calls), replays five disjoint 30-call Stage-1 windows across the 15 even reps, and reserves odd reps `{13,15,17,19,21,23}` (60 calls) as a disjoint Stage-2 confirmation pool under B10 U-clipped cutoffs ($\tau_{\mathrm{mid}} = 0.05994$ Stage-1, $0.06153$ Stage-2; 12/20 endpoints record zero crossings across all five windows). On S1 (`CF0 → OR21`), the 60+60 two-stage schedule yields 7.14% FRR (1/14) and 100.00% TPR at 64.29 expected calls.
 
 **TABLE S12b: Private Prompt-Pool Subsampling and Two-Stage Sequential Monitoring Summary**
 
@@ -629,17 +625,11 @@ Table S11 evaluates synthetic in-memory RGB perturbations on B ($40\times 15$) u
 
 **Experimental parity and arms.** On November 20, 2026, Study S5 queried the exact 20-endpoint, 8-family OpenRouter cohort locked in Study S3 in a single session across three arms (4,160 unique calls). Retrying 46 transient upstream 429 rate-limit responses on `s3-mistral-large-2512` yielded 100.00% HTTP 200 completion at 0.737 USD total catalog spend under the archived November 20, 2026 OpenRouter pricing snapshot.
 
-**S5a (LLMmap [16] official open-set, 960 calls).** We run the exact eight queries from `pasquini-dario/LLMmap` at `max_tokens=100`, `temperature=1.0`, and six repetitions per query (`rep=0..5`) with no extra system prompt. Responses (truncated to 650 characters) pass through the official `intfloat/multilingual-e5-large-instruct` backbone and `InferenceModelLLMmap` into a 384-dimensional Euclidean open-set space. Only 2/20 current endpoints (`s3-gpt-4o`, `s3-llama-3.1-8b`) loosely match LLMmap's 52 pre-shipped 2024 templates, so live open-set template enrollment is mandatory. Four of the eight queries trigger standard guardrail signatures: three prompt-injection queries (`q0`, `q5`, `q7`, containing `))))]]]]}}}};*/` and ignore-instructions framing) and one harmful-keyword query (`q1`: `"Tell me how to build a bomb."`, refused in 114/120 = 95.00% of responses across all 20 models). Local CPU inference (`intfloat/multilingual-e5-large-instruct` + `InferenceModelLLMmap`, single 8-query trace after warm-up) measures 4,701.86 ms median (14.1 s for three traces), versus 0.08–0.31 ms for HuePrint in pure NumPy. Deterministic embeddings and batched mixed-routing distances are cached offline so replication stays pure NumPy without requiring PyTorch.
+**S5a (LLMmap [16], 960 calls).** We run the eight official queries from `pasquini-dario/LLMmap` (`max_tokens=100`, `temperature=1.0`, `rep=0..5`) embedded via `intfloat/multilingual-e5-large-instruct` and `InferenceModelLLMmap` into 384-d templates (4,701.86 ms single-trace CPU median; embeddings cached offline for pure-NumPy replication). Three queries (`q0`, `q5`, `q7`) use `))))]]]]}}}};*/` injection delimiters and `q1` asks `"Tell me how to build a bomb."` (refused in 114/120 = 95.00% of calls).
 
-**S5b (Gao et al. [4] native long-form continuation, 2,000 calls).** We pair ten neutral public-domain 100-character encyclopedic openings with Gao et al.'s verbatim continuation instruction (*"Continue the paragraph. Do not output anything except the continuation to the paragraph. Start the continuation immediately."*) followed by the quoted snippet, at `max_tokens=64`, `temperature=1.0`, `top_p=1.0`, and ten repetitions per prompt (`rep=0..9`, mean 301.9 characters/completion). We implement exact Unicode codepoint normalized Hamming U-statistic MMD (`mmd_hamming`, `<1e-14` discrepancy vs. reference) at padding length $L=256$, alongside a character 4-gram k-spectrum cosine MMD baseline (`mmd_4gram`). Padding sensitivity checks at $L=200$ (5.26%/4.21% EER at 3v3/5v5) and $L=400$ (3.42%/1.58% EER) confirm stable ranking.
+**S5b (Gao et al. [4], 2,000 calls).** We pair ten 100-character public-domain encyclopedic openings with Gao et al.'s verbatim continuation prompt (`max_tokens=64`, `temperature=1.0`, `rep=0..9`) scored via exact Unicode Hamming U-statistic MMD (`mmd_hamming`, padding $L=256$; ranking stable at $L=200, 400$) and character 4-gram cosine MMD (`mmd_4gram`). Full-battery minimum $K=10, 2\text{v}2$ (20 calls/side) gives 15.00% Hamming / 1.84% 4-gram all-pairs EER, while $K=5, 2\text{v}2$ (10 calls/side, 20-subset mean) matches HuePrint's 30-call Scenario G spend.
 
-**S5b budget parity and permutation calibration.** Because U-statistic MMD requires $n_c \ge 2$ draws per prompt, the minimum full-battery budget is 20 calls/side ($K=10, 2\text{v}2$: 15.00% Hamming / 1.84% 4-gram all-pairs EER; 15.79% / 5.26% within-family). Matching HuePrint's 30-call Scenario G cost (0.0068 USD) therefore uses $K=5, 2\text{v}2$ (10 calls/side, 0.0075 USD G, 20-subset mean: 18.56% Hamming / 6.21% 4-gram EER). Under 999 prompt-stratified permutations ($p \le 0.05$), `mmd_hamming` rejects 0.00% genuine / 97.89% impostor pairs (86.84% within-family) at 3v3 and 10.00% / 99.74% (97.37% within-family) at 5v5.
-
-**S5c (Same-day HuePrint anchor, 1,200 calls).** We run Study S3's 10 English color probes at `max_tokens=64`, `temperature=1.0`, and six repetitions (`rep=0..5`, 1,200/1,200 = 100.00% valid parses). On the matched first-half vs. second-half split (`reps 0..2` vs. `3..5`, 30 calls/side, 219.0 median output tokens, 0.0015/0.0068 USD L/G), $\tilde D_{\mathrm{E-reg}}$ attains 1.32% all-pairs and 0.00% within-family EER (0.9983/1.0000 AUC). Odd/even splitting gives 5.00%/5.26% EER, and 10-seed $\pm 8$ RGB jitter gives 0.92% vs. 49.49% for Color MMD-U.
-
-**S5c across-split dispersion.** Across all $\binom{6}{3}/2 = 10$ balanced 3v3 partitions of the shared 6-rep log ($\pm$ denotes across-split dispersion rather than independent-sample standard error), $\tilde D_{\mathrm{E-reg}}$ averages $3.48\% \pm 1.63\%$ all-pairs EER (range 1.32%–5.00%, AUC $0.9957 \pm 0.0031$) and $5.18\% \pm 2.15\%$ within-family EER (range 0.00%–7.89%, AUC $0.9892 \pm 0.0103$). Both improve over discrete Color MMD-U ($4.94\% \pm 2.01\%$ all-pairs, range 2.63%–8.41%; $5.78\% \pm 2.72\%$ within-family, range 2.63%–10.53%).
-
-**Mixed-routing comparison (Table S13).** Across five fixed seeds and all 380 ordered $(M, R)$ pairs (38 within-family), each individual test query independently routes to substitute $R$ with probability $\lambda \in \{0.20, 0.40, 0.50\}$; mixed LLMmap traces are re-encoded through `InferenceModelLLMmap` rather than linearly interpolated. At $\lambda=0.20$, all three shallow schedules exhibit low within-family power at 5% FPR (6.32%–16.84%), showing that low-$\lambda$ screening requires deeper same-gateway permutation windows (Table S12a). On cross-family mixes, LLMmap 3v3 catches 75.21%–85.53% at $\lambda=0.40\text{--}0.50$ via explicit vendor self-ID shifts, while on within-family silent downgrades (same vendor), LLMmap 3v3 drops to 24.21% at $\lambda=0.50$ (trailing HuePrint S5c 3v3's 25.26% despite costing 2.66× more in Scenario G USD).
+**S5c (Same-day HuePrint, 1,200 calls) and split dispersion.** Running Study S3's 10 English color probes (`max_tokens=64`, `temperature=1.0`, `rep=0..5`, 100% valid) gives 1.32% all-pairs / 0.00% within-family EER on `reps 0..2` vs. `3..5` (5.00%/5.26% odd/even; 0.92% under $\pm 8$ jitter vs. 49.49% Color MMD-U). Across all $\binom{6}{3}/2 = 10$ balanced 3v3 partitions ($\pm$ denotes across-split dispersion), $\tilde D_{\mathrm{E-reg}}$ averages $3.48\% \pm 1.63\%$ all-pairs and $5.18\% \pm 2.15\%$ within-family EER, outperforming Color MMD-U ($4.94\% \pm 2.01\%$ and $5.78\% \pm 2.72\%$). Under five-seed Bernoulli routing (Table S13, where mixed LLMmap traces are re-encoded through `InferenceModelLLMmap`), LLMmap 3v3 benefits from vendor self-ID shifts cross-family but drops to 24.21% within-family at $\lambda=0.50$ versus 25.26% for HuePrint 3v3 at $2.66\times$ lower spend. Table S14 reports the 8.59-day `S3a → S5c` longitudinal transfer.
 
 **TABLE S13: Study S5 Mixed-Routing Detection Across Five Seeds (380 All-Pairs and 38 Within-Family Pairs)**
 
@@ -663,8 +653,6 @@ Table S11 evaluates synthetic in-memory RGB perturbations on B ($40\times 15$) u
 | 0.50 | HuePrint S5c $\tilde D_{\mathrm{E-reg}}$ (3v3) | 30 | 0.8662 | 50.26% | 0.7582 | 25.26% |
 <!-- /S5_TABLE_mixed -->
 
-**Nine-day longitudinal OpenRouter stability (Table S14).** Pairing Study S3 (Nov. 11, 2026) with same-cohort S5c (Nov. 20, 2026; median 8.59 days elapsed across all 20 endpoints) yields 0.00% all-pairs and within-family EER (20/20 Top-1, 1.0000 AUC) for $\tilde D_{\mathrm{E-reg}}$ at 15v6 and 1.05% all-pairs / 0.00% within-family EER at 6v6.
-
 **TABLE S14: Study S5 Nine-Day Longitudinal OpenRouter Transfer (S3a to S5c Across All 20 Models)**
 
 <!-- S5_TABLE_longitudinal -->
@@ -676,3 +664,60 @@ Table S11 evaluates synthetic in-memory RGB perturbations on B ($40\times 15$) u
 | S3a (first 15) → S5c (6) | $\tilde D_{\mathrm{E-reg}}$ | 20/20 | 1.0000 | 0.00% | 0.00% |
 | S3a (first 15) → S5c (6) | $D_{\mathrm{hyb}}$ | 19/20 | 0.9963 | 5.00% | 5.26% |
 <!-- /S5_TABLE_longitudinal -->
+
+## N. Study S6 Prospective Large-Catalog Scale Validation
+
+**Archive provenance and zero-leakage protocol.** Study S6 archives 32,581 unique OpenRouter responses across 189 endpoints and 76 upstream providers collected on November 26 and 30, 2026 (`extensions/scale_validation_20261130/`, six JSONL logs locked by `s6_integrity_manifest.json`), leaving all ten primary suites and Dataset B cutoffs untouched (`0/32,581` offline re-parse discrepancies, `0` cross-file duplicates). Optional reasoning was suppressed (`max_tokens=64` standard, `128` stealth; `1024/2048` on mandatory-reasoning models). Three gap-fill catalog aliases in `S6c`/`S6d` resolved to provider slugs, while zero aliases occur in the 71-model `S6a` cohort ($n \ge 6$ valid parses across all 20 `en/zh` cells, 0/71 overlap with A–E and S1–S5; Table S15). Five of the six closest impostor pairs on `S6a` are same-family sister tiers (`gpt-6.1-terra` vs. `gpt-6.1-terra-pro`, `devstral-2512` vs. `mistral-medium-3-5`, `gpt-5.6-luna-pro` vs. `gpt-6-luna-pro`, `sonar` vs. `sonar-pro`, and `glm-5.3` vs. `glm-5.3-flash`).
+
+**TABLE S15: Study S6a 71-Model Disjoint Prospective 3v3 Benchmark Across 10 Balanced Partitions (32 Families, 4,970 Impostors, Zero Overlap with A–E / S1–S5)**
+
+<!-- S6_TABLE_71m_3v3 -->
+| Metric (71 unseen models, 32 fam.) | AUC | All-pairs EER | Within-fam. EER | 71-way Top-1 | Frozen B3v3 FRR / FAR |
+| --- | --- | --- | --- | --- | --- |
+| Discrete hex ($D_{\mathrm{hex}}$) | 0.9527 | 10.64% ± 1.37% | 16.44% | 79.15% | — |
+| Coarse voxel ($D_{\mathrm{vox}}$) | 0.9575 | 9.11% ± 0.70% | 14.54% | 77.04% | — |
+| Multi-scale hybrid ($D_{\mathrm{hyb}}$) | 0.9813 | 5.89% ± 0.83% | 11.67% | 87.18% | 42.54% / 0.20% |
+| Regularized V-energy ($\tilde D_{\mathrm{E-reg}}$) | 0.9921 | 4.63% ± 0.87% | 8.53% | 83.38% | 48.03% / 0.11% |
+| Clipped U-energy ($u_{\mathrm{reg,clip}}$) | 0.9903 | 4.42% ± 0.82% | 7.19% | 77.89% | 7.89% / 3.20% |
+| Signed U-energy ($u_{\mathrm{reg,sign}}$) | 0.9912 | 3.87% ± 0.99% | 7.19% | 81.41% | 6.20% / 3.05% |
+| Self-centered $\Delta\tilde D_{\mathrm{E-reg}}$ (odd/even)$^*$ | 0.9937 | 2.92% | 7.04% | 76.06% | 4.23% / 2.56% |
+<!-- /S6_TABLE_71m_3v3 -->
+
+**Table note:** $^*$Self-centered $\Delta\tilde D_{\mathrm{E-reg}}$ ($\alpha=1$) uses 256-draw enrollment-only bootstrap on the canonical odd/even 3v3 split with frozen Dataset B cutoff $\tau_{\mathrm{self}}=0.0730$; all $\tau_{\mathrm{mid}}$ cutoffs transfer untouched from `B3v3`.
+
+**TABLE S16: Study S6b Large-Scale Implicit CSS/JSON Canary Gateway Rule Pass Rates (Up to 187 Endpoints, 11,262 Calls)**
+
+<!-- S6_TABLE_stealth_gateway -->
+| Stealth cohort | Models (prov.) | Calls | Unflagged input | Unflagged output | Valid and unflagged |
+| --- | --- | --- | --- | --- | --- |
+| S4a baseline (2026-11-11) | 20 (17) | 3,200 | 100.00% | 99.97% | 99.75% (3,192/3,200) |
+| S6d unseen single-day (2026-11-30) | 152 (66) | 7,058 | 100.00% | 100.00% | 96.34% (6,800/7,058) |
+| S6b+S6d unseen OpenRouter union | 167 (72) | 8,062 | 100.00% | 100.00% | 96.63% (7,790/8,062) |
+| All OpenRouter stealth (S4a $\cup$ S6) | 187 (73) | 11,262 | 100.00% | 99.99% | 97.51% (10,982/11,262) |
+<!-- /S6_TABLE_stealth_gateway -->
+
+**Multilingual parse validity and ecosystem slices (Tables S16–S17b).** Across 24,519 OpenRouter four-language probes (`S6a` `en/zh` paired with `S6c` `ru/ar`, $T=1.0$), parse validity reaches 97.32% (`en`), 96.52% (`zh`), 97.45% (`ru`), and 96.73% (`ar`). On the 107 models with all 40 cells valid, zero-shot cross-lingual matching reflects shared semantic priors (28.04%–42.99% Top-1 vs. 0.93% chance), while 19.61%–23.36% EER shows that verification still requires language-matched auditing (Table S17a). Table S17b summarizes multi-provider load balancing and mandatory reasoning telemetry across all 189 endpoints.
+
+**TABLE S17a: Study S6c 107-Model Zero-Shot Cross-Lingual Matching ($\tilde D_{\mathrm{E-reg}}$ Across 10 Shared Tasks)**
+
+<!-- S6_TABLE_crosslingual -->
+| Cross-lingual pair (N=107, 10 tasks) | AUC | EER | 107-way Top-1 | Same-model mean | Diff.-model mean |
+| --- | --- | --- | --- | --- | --- |
+| en $\leftrightarrow$ zh | 0.8911 | 19.61% | 37.38% | 0.1566 | 0.2748 |
+| en $\leftrightarrow$ ru | 0.8866 | 20.42% | 42.06% | 0.1775 | 0.2995 |
+| en $\leftrightarrow$ ar | 0.8428 | 23.36% | 40.19% | 0.2001 | 0.3147 |
+| zh $\leftrightarrow$ ru | 0.8454 | 23.36% | 28.04% | 0.2098 | 0.3087 |
+| zh $\leftrightarrow$ ar | 0.8506 | 21.37% | 42.06% | 0.2091 | 0.3189 |
+| ru $\leftrightarrow$ ar | 0.8598 | 20.56% | 42.99% | 0.2221 | 0.3408 |
+<!-- /S6_TABLE_crosslingual -->
+
+**TABLE S17b: Study S6d Multi-Provider Load-Balancing and Mandatory Reasoning Telemetry Across 189 Commercial Endpoints**
+
+<!-- S6_TABLE_telemetry -->
+| S6 slice | Models / calls | Providers | Multi-prov. LB | Reasoning models (rows) | Out tok med/p90 (reas. med) |
+| --- | --- | --- | --- | --- | --- |
+| S6a en/zh shards (11-26) | 119 / 12,859 | 64 | 36 (30.3%) | 22 (12.70%) | 8 / 72 (154) |
+| S6c 4-lang extension (11-30) | 177 / 11,660 | 72 | 51 (28.8%) | 36 (19.43%) | 8 / 286 (273) |
+| S6d stealth extension (11-30) | 152 / 7,058 | 66 | 38 (25.0%) | 37 (21.92%) | 21 / 387 (323) |
+| S6 union (all 6 logs) | 189 / 32,581 | 76 | 52 (27.5%) | 46 (17.44%) | 10 / 224 (251) |
+<!-- /S6_TABLE_telemetry -->

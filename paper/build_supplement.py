@@ -104,6 +104,16 @@ def render_supplement(here, inline, esc, break_math, refs, typeset_paragraphs, s
                 widths=[.28,.18,.18,.18,.18]
             elif caption and 'Median Per-Endpoint Query Overhead' in caption and count==6:
                 widths=[.15,.09,.25,.23,.14,.14]
+            elif caption and 'All-Pairs vs. Within-Family' in caption and count==6:
+                widths=[.15,.13,.19,.17,.19,.17]
+            elif caption and 'Study S6a' in caption and count==6:
+                widths=[.30,.10,.16,.13,.12,.19]
+            elif caption and 'Study S6b' in caption and count==6:
+                widths=[.26,.14,.10,.13,.13,.24]
+            elif caption and 'Study S6c' in caption and count==6:
+                widths=[.22,.13,.13,.16,.18,.18]
+            elif caption and 'Study S6d' in caption and count==6:
+                widths=[.21,.15,.11,.15,.18,.20]
             else:
                 widths=[1/count]*count
             spec=''.join(r'>{\raggedright\arraybackslash}p{\dimexpr '+str(w)+r'\linewidth-2\tabcolsep\relax}' for w in widths)

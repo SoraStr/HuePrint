@@ -45,7 +45,7 @@ def esc(s):
            '—':'---','–':'--','→':r'\ensuremath{\rightarrow}',
            '±':r'\ensuremath{\pm}','×':r'\ensuremath{\times}',
            'á':r"\'{a}",'é':r"\'{e}",'í':r"\'{i}",'ó':r"\'{o}",'ú':r"\'{u}",
-           'ö':r'\"{o}','ä':r'\"{a}','ü':r'\"{u}','ő':r'\H{o}',
+           'ö':r'\"{o}','ä':r'\"{a}','ü':r'\"{u}','ï':r'\"{\i}','ë':r'\"{e}','ő':r'\H{o}',
            'č':r'\v{c}','š':r'\v{s}','ń':r"\'{n}"}
     return ''.join(trans.get(c,c) for c in s)
 
@@ -126,7 +126,7 @@ def fmt_table(lines,caption):
     # parbox column widths sum to textwidth less intercolumn padding (3pt per side).
     widths=[f'{w/total:.6f}' for w in weights]
     if 'Comparison of Black-Box LLM Auditing' in caption and count==6:
-        widths=['.12','.17','.19','.17','.16','.19']
+        widths=['.145','.165','.175','.17','.16','.185']
     if 'Dataset A (56 Models' in caption and count==6:
         widths=['.14','.10','.20','.19','.18','.19']
     if 'S3 Compact Matched-Budget' in caption and count==6:
@@ -137,6 +137,8 @@ def fmt_table(lines,caption):
         widths=['.27','.19','.27','.27']
     if 'Gateway Input/Output' in caption:
         widths=['.17','.10','.10','.15','.24','.24']
+    if 'Cloud Response Datasets' in caption and count==6:
+        widths=['.18','.13','.18','.08','.13','.30']
     if 'All-Pairs versus Within-Family' in caption and count==6:
         widths=['.15','.13','.18','.18','.18','.18']
     spec=''.join('>{\\raggedright\\arraybackslash}p{\\dimexpr '+v+'\\textwidth-6pt\\relax}' for v in widths)
@@ -481,10 +483,4 @@ else:biography_text='% No author biography supplied in the source manuscript.\n'
 emit(project/'biography.tex',biography_text)
 emit(project/'source_manifest.json',json.dumps({'source':'../MANUSCRIPT_EN.md','sha256':hashlib.sha256(SOURCE.read_bytes()).hexdigest(),'tables':len(TABLES),'references':len(main_refs),'main_reference_numbers':main_reference_numbers,'shared_reference_pool':len(refs),'supplement_references':len(supp_ref_nums),'supplement_reference_numbers':supp_ref_nums,'author_biography_present':bool(biography),'author_biography_name':biography_name,'raw_latex_blocks':RAW_META,'source_language':'English','figure_files':'../../figs/','format':'IEEE Computer Society journal','supplement':'../supplement/main.pdf'},indent=2)+'\n')
 assert hashlib.sha256(SOURCE.read_bytes()).hexdigest()==hashlib.sha256(original.encode()).hexdigest()
-if RAW_META:
-    emit(HERE/'direct_replacements/layout_replacements.json',json.dumps({
-        'records':[],
-        'wrappers':[],
-        'literal_modifications':False,
-    },indent=2)+'\n')
 print('Verified' if CHECK else 'Generated', f'main manuscript and supplement: {len(TABLES)} main tables, {len(main_refs)} main references, {len(supp_ref_nums)} supplement references ({len(refs)} pool).')
