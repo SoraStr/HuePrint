@@ -8,6 +8,7 @@ import json
 import re
 import shutil
 import subprocess
+import sys
 import zipfile
 from pathlib import Path
 
@@ -184,6 +185,11 @@ def build_package(out_dir: Path) -> dict:
         raise FileNotFoundError("Missing compiled paper/ieee/main.pdf or paper/supplement/main.pdf")
 
     logs_checked = check_and_clean_tex_logs()
+
+    sys.path.insert(0, str(ROOT / "paper"))
+    from fix_cid_widths import expand_cidfont_type2_widths
+
+    expand_cidfont_type2_widths(supp_pdf)
 
     main_pages = pdf_page_count(main_pdf)
     supp_pages = pdf_page_count(supp_pdf)

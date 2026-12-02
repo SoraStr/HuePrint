@@ -37,6 +37,7 @@ python3 -B paper/build_latex.py
 python3 -B paper/build_latex.py --check
 tools/tectonic --only-cached --keep-logs paper/ieee/main.tex
 tools/tectonic --only-cached --keep-logs paper/supplement/main.tex
+python3 -B paper/fix_cid_widths.py paper/supplement/main.pdf
 python3 -B scripts/build_zenodo_package.py
 python3 -B scripts/verify_manuscript.py
 UV_OFFLINE=1 OPENBLAS_NUM_THREADS=1 uv run --offline --no-project --with numpy python -B -m unittest discover -s tests -p 'test_*.py'

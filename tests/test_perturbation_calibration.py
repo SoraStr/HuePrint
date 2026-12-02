@@ -142,6 +142,22 @@ class PerturbationCalibrationTests(unittest.TestCase):
             if "R,G,B" in ln:
                 self.assertIn(r"\LR{\textenglish{\addfontfeatures{Ligatures=TeXOff}R,G,B}}", ln)
 
+        supp_pdf = (ROOT / "paper" / "supplement" / "main.pdf").read_bytes()
+        cid2_objs = re.findall(rb"\d+\s+0\s+obj\s*<</Type\s*/Font/Subtype\s*/CIDFontType2.*?endobj", supp_pdf, re.S)
+        self.assertGreaterEqual(len(cid2_objs), 3)
+        for obj in cid2_objs:
+            self.assertIsNone(re.search(rb"/DW\s+(?!1000\b)\d+", obj), f"Non-1000 /DW in {obj!r}")
+        m_arial = re.search(rb"/BaseFont\s*/[^\s/]+ArialMT.*?/W\s+(\d+)\s+0\s+R", supp_pdf, re.S)
+        self.assertIsNotNone(m_arial)
+        w_obj_id = int(m_arial.group(1))
+        m_w_obj = re.search(rf"\b{w_obj_id}\s+0\s+obj\s*(\[.*?\])\s*endobj".encode(), supp_pdf, re.S)
+        self.assertIsNotNone(m_w_obj)
+        nums = [int(x) for x in re.findall(rb"\d+", m_w_obj.group(1))]
+        self.assertEqual(nums[0], 0)
+        widths = nums[1:]
+        for cid in (907, 913, 919, 923, 999, 1011):
+            self.assertEqual(widths[cid], 244, f"Arabic CID {cid} width={widths[cid]} != 244")
+
     def test_zenodo_bundle_ieee_tex_is_pure_ascii(self):
         for name in ("main.tex", "body.tex", "references.tex", "biography.tex"):
             raw = (ROOT / "paper" / "ieee" / name).read_text(encoding="utf-8")
