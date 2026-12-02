@@ -1,7 +1,7 @@
 {
   "name": "Xiguan He and Siqi Li",
   "name_tex": "Xiguan~He and Siqi~Li",
-  "affiliation": "College of Information, Yunnan University of Chinese Medicine",
+  "affiliation": "Yunnan University of Chinese Medicine",
   "address": "Kunming 650500, China",
   "email": "kirarin@kirarin.dev; lisiqi-vicky@foxmail.com",
   "corresponding_author": {
@@ -12,14 +12,14 @@
   "authors": [
     {
       "name": "Xiguan He",
-      "affiliation": "College of Information, Yunnan University of Chinese Medicine",
+      "affiliation": "Yunnan University of Chinese Medicine",
       "address": "Kunming 650500, China",
       "email": "kirarin@kirarin.dev",
       "orcid": "0009-0006-9188-9061"
     },
     {
       "name": "Siqi Li",
-      "affiliation": "College of Information, Yunnan University of Chinese Medicine",
+      "affiliation": "Yunnan University of Chinese Medicine",
       "address": "Kunming 650500, China",
       "email": "lisiqi-vicky@foxmail.com",
       "orcid": "0009-0000-9194-7563",

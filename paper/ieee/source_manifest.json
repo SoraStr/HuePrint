@@ -1,6 +1,6 @@
 {
   "source": "../MANUSCRIPT_EN.md",
-  "sha256": "9a1eda719cc995facf733e68a840248d8d55b795af035699c9b6af166a59606d",
+  "sha256": "82b2f4998135ba431c178dcb5757cac4c5d521106b59ea817459f56d513cc147",
   "tables": 8,
   "references": 30,
   "main_reference_numbers": [
@@ -116,7 +116,7 @@
     {
       "token": "HUEUSERLATEXBLOCK0010END",
       "name": "biography",
-      "sha256": "313082e380aba86acab862ee3b103e133af969103d989809c544911ea467ba55",
+      "sha256": "a225fa5acc113b7bf349b6426b12f0684a75f772bd3097ba2d6ad2413b57f688",
       "tables": 0
     }
   ],
