@@ -1,6 +1,6 @@
 {
   "source": "../MANUSCRIPT_EN.md",
-  "sha256": "ca11be32a4cf19919831fb82849488e2a6c93bfeffc9f69af336f81ee9994df5",
+  "sha256": "9a1eda719cc995facf733e68a840248d8d55b795af035699c9b6af166a59606d",
   "tables": 8,
   "references": 30,
   "main_reference_numbers": [
@@ -68,7 +68,7 @@
     {
       "token": "HUEUSERLATEXBLOCK0002END",
       "name": "service_model",
-      "sha256": "8b10d7feff5721bc7dad8887a5a295526faf8de7d12de5833014cda75ab8ea67",
+      "sha256": "c8711da357ed472fd40c9ae864a5f0b961a44bc89e7c94f6749668458cc773c0",
       "tables": 0
     },
     {
