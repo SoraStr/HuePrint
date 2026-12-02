@@ -39,10 +39,10 @@ def render_supplement(here, inline, esc, break_math, refs, typeset_paragraphs, s
                         continue
                     esc_seg = ''.join(c if c in '—–' else esc(c) for c in seg)
                     if idx_p % 2 == 1:
-                        parts.append(r'\textenglish{\addfontfeatures{Ligatures=TeXOff}'+esc_seg+'}')
+                        parts.append(r'\LR{\textenglish{\addfontfeatures{Ligatures=TeXOff}'+esc_seg+'}}')
                     else:
                         parts.append(esc_seg)
-                rendered = r'\textarabic{\addfontfeatures{Ligatures=TeXOff} '+''.join(parts)+'}'
+                rendered = r'\textarabic{'+''.join(parts)+'}'
             else:
                 rendered = r'{\addfontfeatures{Ligatures=TeXOff} '+rendered+'}'
             return r'{\raggedright\noindent\textbf{'+code+r':}\quad '+rendered+r'\par}'

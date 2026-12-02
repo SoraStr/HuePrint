@@ -134,12 +134,13 @@ class PerturbationCalibrationTests(unittest.TestCase):
         arabic_lines = [ln for ln in supp_body.splitlines() if r"\textarabic{" in ln]
         self.assertGreaterEqual(len(arabic_lines), 12)
         for ln in arabic_lines:
+            self.assertNotIn(r"\textarabic{\addfontfeatures{Ligatures=TeXOff}", ln)
             if "RRGGBB" in ln:
-                self.assertIn(r"\textenglish{\addfontfeatures{Ligatures=TeXOff}\#RRGGBB", ln)
+                self.assertIn(r"\LR{\textenglish{\addfontfeatures{Ligatures=TeXOff}\#RRGGBB}}", ln)
             if "0-255" in ln:
-                self.assertIn(r"\textenglish{\addfontfeatures{Ligatures=TeXOff}(0-255)", ln)
+                self.assertIn(r"\LR{\textenglish{\addfontfeatures{Ligatures=TeXOff}(0-255)}}", ln)
             if "R,G,B" in ln:
-                self.assertIn(r"\textenglish{\addfontfeatures{Ligatures=TeXOff}R,G,B}", ln)
+                self.assertIn(r"\LR{\textenglish{\addfontfeatures{Ligatures=TeXOff}R,G,B}}", ln)
 
     def test_zenodo_bundle_ieee_tex_is_pure_ascii(self):
         for name in ("main.tex", "body.tex", "references.tex", "biography.tex"):
